@@ -878,6 +878,10 @@ msgstr "Please provide a valid field-of-research ID."
 msgid "Beteiligte Forschende"
 msgstr "Participating Researchers"
 
+#: includes/Standardisierungen.php
+msgid "Es wurde leider kein Eintrag gefunden."
+msgstr "No entry found."
+
 #: includes/Sustainability.php
 msgid "Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an."
 msgstr "Please provide the CRIS ID of the sustainability goal."

@@ -110,7 +110,7 @@ class Personen
         }
 
         if (!count($personArray)) {
-            $output = Tools::no_data_message($this->fetchError, Tools::label('Es wurden leider keine Informationen gefunden.', $this->sc_lang));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Informationen gefunden.', $this->sc_lang);
             return $this->langdiv_open . $output . $this->langdiv_close;
         }
 

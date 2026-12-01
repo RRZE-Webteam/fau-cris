@@ -79,7 +79,7 @@ class Standardisierungen
         }
 
         if (!count($standardizationArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurde leider kein Eintrag gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurde leider kein Eintrag gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -97,7 +97,7 @@ class Standardisierungen
         }
         $standardizationArray = $this->fetch_standardizations($param['year'], $param['start'], $param['end'], $param['type']);
         if (!count($standardizationArray)) {
-            $output = '<p>' . __('Es wurden leider kein Eintrag gefunden.', 'fau-cris') . '</p>';
+            $output = Tools::no_data_message($this->fetchError, 'Es wurde leider kein Eintrag gefunden.', $this->sc_lang);
             return $output;
         }
 

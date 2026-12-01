@@ -97,7 +97,7 @@ class Aktivitaeten
             return $output;
        }
        elseif(!count($activityArray)){
-           $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+           $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
               return $output;
        }
         $order = "sortdate";
@@ -139,7 +139,7 @@ class Aktivitaeten
             return $output;
        }
        elseif(!count($activityArray)){
-           $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+           $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
               return $output;
        }
 
@@ -205,7 +205,7 @@ class Aktivitaeten
             return $output;
        }
        elseif(!count($activityArray)){
-           $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+           $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
               return $output;
        }
 
@@ -277,7 +277,7 @@ class Aktivitaeten
         }
 
         if (!count($activityArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
             return $output;
         }
 

@@ -82,7 +82,7 @@ class Forschungsbereiche
         $fieldsArray = $this->fetch_fields();
 
         if (!count($fieldsArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Forschungsbereiche gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Forschungsbereiche gefunden.', $this->sc_lang);
             return $output;
         }
         $firstItem = reset($fieldsArray);

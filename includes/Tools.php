@@ -170,19 +170,22 @@ class Tools
     /**
      * Return the appropriate "no data" paragraph for a renderer's empty-result
      * branch: the friendly "CRIS unavailable" notice when a fetch error is
-     * present, the entity-specific "nothing found" message otherwise.
+     * present, the entity-specific "nothing found" message otherwise. Both are
+     * part of the CRIS output and so are written in the language of the block,
+     * which is why $emptyMessage arrives as the untranslated German source
+     * string and is put through label() here.
      */
-    public static function no_data_message(?\WP_Error $fetchError, string $emptyMessage): string
+    public static function no_data_message(?\WP_Error $fetchError, string $emptyMessage, string $lang = 'de'): string
     {
         if ($fetchError instanceof \WP_Error) {
             return '<p class="cris-error">'
-                . esc_html__(
+                . esc_html(self::label(
                     'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
-                    'fau-cris'
-                )
+                    $lang
+                ))
                 . '</p>';
         }
-        return '<p>' . $emptyMessage . '</p>';
+        return '<p>' . self::label($emptyMessage, $lang) . '</p>';
     }
 
     public static function sort_key(&$sort_array, $keys_array)

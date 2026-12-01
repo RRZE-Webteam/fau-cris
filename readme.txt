@@ -4,7 +4,7 @@ Tags: research, cris, fau, publications, projects
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 3.29.30
+Stable tag: 3.29.31
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,17 @@ From the public CRIS webservice at cris.fau.de. Responses are cached as
 transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
+
+= 3.29.31 =
+* The empty-result paragraph of every CRIS block follows the language of
+  the block: both the "nothing found" message and the notice that stands
+  in for it when CRIS cannot be reached, which until now was written in
+  the language of the surrounding site
+* The standardisation list reported an empty result in its own words,
+  without the notice for an unreachable CRIS and with a grammar mistake
+  in the German; it uses the shared message now
+* Added the missing English translation of the standardisation
+  "nothing found" message
 
 = 3.29.30 =
 * The headings of the contributing researchers in a sustainability goal

@@ -884,10 +884,6 @@ msgstr ""
 msgid "Es wurde leider kein Eintrag gefunden."
 msgstr ""
 
-#: includes/Standardisierungen.php:100
-msgid "Es wurden leider kein Eintrag gefunden."
-msgstr ""
-
 #: includes/Standardisierungen.php:351
 msgid "Nummer des Dokuments"
 msgstr ""

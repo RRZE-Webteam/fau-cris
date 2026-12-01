@@ -82,7 +82,7 @@ class Equipment
         }
 
         if (!count($equiArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurde leider kein Equipment gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurde leider kein Equipment gefunden.', $this->sc_lang);
             return $output;
         }
 

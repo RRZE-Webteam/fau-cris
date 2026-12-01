@@ -91,7 +91,7 @@ class Auszeichnungen
 
         $awardArray = $this->fetch_awards($year, $start, $end, $type, $awardnameid);
         if (!count($awardArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Auszeichnungen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Auszeichnungen gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -140,7 +140,7 @@ class Auszeichnungen
         $awardArray = $this->fetch_awards($year, $start, $end, $type, $awardnameid);
 
         if (!count($awardArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Auszeichnungen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Auszeichnungen gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -211,7 +211,7 @@ class Auszeichnungen
         $awardArray = $this->fetch_awards($year, $start, $end, $type, $awardnameid);
 
         if (!count($awardArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Auszeichnungen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Auszeichnungen gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -285,7 +285,7 @@ class Auszeichnungen
         }
 
         if (!count($awardArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Auszeichnungen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Auszeichnungen gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -312,7 +312,7 @@ class Auszeichnungen
         }
 
         if (!count($awardArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Auszeichnungen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Auszeichnungen gefunden.', $this->sc_lang);
             return $output;
         }
 
