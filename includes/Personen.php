@@ -54,7 +54,7 @@ class Personen
         if ($id == '') {
             $this->error = new \WP_Error(
                 'cris-persid-error',
-                __('Bitte geben Sie die CRIS-ID der Person an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Person an.', $sc_lang)
             );
         }
 
@@ -96,7 +96,7 @@ class Personen
             );
             $this->fetchError = new \WP_Error(
                 'cris-person-fetch-failed',
-                __('CRIS-Anfrage fehlgeschlagen.', 'fau-cris')
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
             );
             $personArray = array();
         }
@@ -110,7 +110,7 @@ class Personen
         }
 
         if (!count($personArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Informationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, Tools::label('Es wurden leider keine Informationen gefunden.', $this->sc_lang));
             return $this->langdiv_open . $output . $this->langdiv_close;
         }
 
@@ -223,8 +223,8 @@ class Personen
         // the two back in reading order.
         $output .= "<details class=\"cris-person-sdgdescription-more\">";
         $output .= "<summary>"
-            . "<span class=\"cris-person-sdgdescription-more-label\">" . esc_html__('Weiterlesen', 'fau-cris') . "</span>"
-            . "<span class=\"cris-person-sdgdescription-less-label\">" . esc_html__('Weniger anzeigen', 'fau-cris') . "</span>"
+            . "<span class=\"cris-person-sdgdescription-more-label\">" . esc_html(Tools::label('Weiterlesen', $lang)) . "</span>"
+            . "<span class=\"cris-person-sdgdescription-less-label\">" . esc_html(Tools::label('Weniger anzeigen', $lang)) . "</span>"
             . "</summary>";
         $output .= "<div class=\"cris-person-sdgdescription-full\">" . $this->description_paragraphs($lines) . "</div>";
         $output .= "</details>";
@@ -335,7 +335,7 @@ class Personen
         $projectHide = is_array($projectHide) ? $projectHide : array_map('trim', explode(',', (string) $projectHide));
 
         $output = "<div class=\"cris-person-projects\">";
-        $output .= "<h{$hSub} class=\"cris-person-projects-title\">" . esc_html__('Projekte', 'fau-cris') . "</h{$hSub}>";
+        $output .= "<h{$hSub} class=\"cris-person-projects-title\">" . esc_html(Tools::label('Projekte', $this->sc_lang)) . "</h{$hSub}>";
         $output .= $projekte->projectAccordion($projects, $projectHide, $sdgTags);
         $output .= "</div>";
 

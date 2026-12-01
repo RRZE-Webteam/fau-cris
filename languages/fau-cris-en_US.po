@@ -317,20 +317,20 @@ msgstr "Thesis"
 #: fau-cris.php:94
 #, php-format
 msgid ""
-"Ihre PHP-Version %s ist veraltet. Bitte aktualisieren Sie mindestens auf die "
-"PHP-Version %s."
+"Ihre PHP-Version %1$s ist veraltet. Bitte aktualisieren Sie mindestens auf "
+"die PHP-Version %2$s."
 msgstr ""
-"Your PHP version %s is not supported. Please update at least to PHP version "
-"%s."
+"Your PHP version %1$s is not supported. Please update at least to PHP "
+"version %2$s."
 
 #: fau-cris.php:98
 #, php-format
 msgid ""
-"Ihre Wordpress-Version %s ist veraltet. Bitte aktualisieren Sie mindestens "
-"auf die Wordpress-Version %s."
+"Ihre Wordpress-Version %1$s ist veraltet. Bitte aktualisieren Sie mindestens "
+"auf die Wordpress-Version %2$s."
 msgstr ""
-"Your WordPress version is not supported. Please update at least to Wordpress "
-"version %s."
+"Your WordPress version %1$s is not supported. Please update at least to "
+"Wordpress version %2$s."
 
 #: fau-cris.php:104
 msgid "Fehler bei der Aktivierung des Plugins"
@@ -865,7 +865,9 @@ msgid "Publikation"
 msgstr "Publication"
 
 #: includes/Tools.php includes/Visualization.php
-msgid "Die Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut."
+msgid ""
+"Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später "
+"erneut."
 msgstr "Data is currently unavailable. Please try again later."
 
 #: includes/Forschungsbereiche.php
@@ -873,8 +875,20 @@ msgid "Bitte geben Sie eine gültige Forschungsfeld-ID an."
 msgstr "Please provide a valid field-of-research ID."
 
 #: includes/Sustainability.php
-msgid "Beitragende Wissenschaftler/-innen"
+msgid "Beteiligte Forschende"
 msgstr "Participating Researchers"
+
+#: includes/Sustainability.php
+msgid "Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an."
+msgstr "Please provide the CRIS ID of the sustainability goal."
+
+#: includes/Personen.php
+msgid "Bitte geben Sie die CRIS-ID der Person an."
+msgstr "Please provide the CRIS ID of the person."
+
+#: includes/Personen.php includes/Sustainability.php
+msgid "CRIS-Anfrage fehlgeschlagen."
+msgstr "The CRIS request failed."
 
 #: includes/Personen.php
 msgid "Weiterlesen"

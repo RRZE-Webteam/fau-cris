@@ -134,6 +134,33 @@ class Tools
         return $page_lang;
     }
 
+    /*
+     * Label of CRIS output in the language of the block. On its own, __() goes
+     * by the WordPress locale, which the FAU sites resolve to English while the
+     * page itself stays German, so a German block came out with English labels.
+     * The source strings are German, which is why a German block needs no
+     * catalogue at all and an English one is translated against en_US.
+     *
+     * The string is passed in as a variable and so stays invisible to gettext
+     * extraction: new labels have to be entered in languages/fau-cris.pot and
+     * the two .po files by hand.
+     */
+    public static function label(string $text, string $lang = 'de'): string
+    {
+        if ($lang != 'en') {
+            return $text;
+        }
+        // en_US and not en_GB: switch_to_locale() refuses a locale whose
+        // language pack is not installed, and only en_US is always accepted.
+        // The plugin ships the same translations for both.
+        $switched = switch_to_locale('en_US');
+        $label = __($text, 'fau-cris');
+        if ($switched) {
+            restore_previous_locale();
+        }
+        return $label;
+    }
+
     public static function XML2obj($url)
     {
         $content = RemoteGet::retrieveContent($url);
@@ -900,7 +927,9 @@ public static function sortByKey(array &$array, string $key): void {
         // not from the site: the site-wide date format can only describe one
         // language, which left a German block reading "Oktober 1, 2025".
         $format = $lang == 'en' ? 'j F Y' : 'j. F Y';
-        $switched = switch_to_locale($lang == 'en' ? 'en_GB' : 'de_DE');
+        // en_US for the same reason as in label(): switch_to_locale() only ever
+        // accepts the English locale WordPress ships with.
+        $switched = switch_to_locale($lang == 'en' ? 'en_US' : 'de_DE');
         $date = '';
         if ($start != '') {
             $start = date_i18n($format, strtotime($start));

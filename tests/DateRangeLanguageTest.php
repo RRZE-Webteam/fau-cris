@@ -76,10 +76,10 @@ class DateRangeLanguageTest extends CrisTestCase
         $this->assertSame(['de_DE'], $this->switched);
     }
 
-    public function test_english_block_takes_its_month_names_from_the_british_locale(): void
+    public function test_english_block_takes_its_month_names_from_the_english_locale(): void
     {
         Tools::make_date('2025-10-01', '', 'en');
 
-        $this->assertSame(['en_GB'], $this->switched);
+        $this->assertSame(['en_US'], $this->switched);
     }
 }

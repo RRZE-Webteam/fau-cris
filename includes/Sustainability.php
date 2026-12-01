@@ -42,7 +42,7 @@ class Sustainability
         if ($id == '') {
             $this->error = new \WP_Error(
                 'cris-sdgid-error',
-                __('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', $sc_lang)
             );
         }
 
@@ -84,7 +84,7 @@ class Sustainability
             );
             $this->fetchError = new \WP_Error(
                 'cris-sdg-fetch-failed',
-                __('CRIS-Anfrage fehlgeschlagen.', 'fau-cris')
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
             );
             $sdgArray = array();
         }
@@ -98,7 +98,7 @@ class Sustainability
         }
 
         if (!count($sdgArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Informationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, Tools::label('Es wurden leider keine Informationen gefunden.', $this->sc_lang));
             return $this->langdiv_open . $output . $this->langdiv_close;
         }
 
@@ -222,7 +222,7 @@ class Sustainability
         }
 
         $output = "<div class=\"cris-sdg-persons\">";
-        $output .= "<h{$hSub} class=\"cris-sdg-persons-title\">" . esc_html__('Beitragende Wissenschaftler/-innen', 'fau-cris') . "</h{$hSub}>";
+        $output .= "<h{$hSub} class=\"cris-sdg-persons-title\">" . esc_html(Tools::label('Beteiligte Forschende', $this->sc_lang)) . "</h{$hSub}>";
         $output .= "<div class=\"cris-sdg-persons-cards\">";
 
         foreach ($persons as $person) {

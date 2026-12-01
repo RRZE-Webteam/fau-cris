@@ -4,7 +4,7 @@ Tags: research, cris, fau, publications, projects
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 3.29.29
+Stable tag: 3.29.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,30 @@ From the public CRIS webservice at cris.fau.de. Responses are cached as
 transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
+
+= 3.29.30 =
+* The headings of the contributing researchers in a sustainability goal
+  and of the projects on a person page follow the language of the CRIS
+  block, so a German block no longer reads "Participating Researchers"
+  or "Projects" on sites whose locale resolves to English
+* The German heading of the contributing researchers now reads
+  "Beteiligte Forschende"
+* The error messages, the "nothing found" message and the read-more
+  labels of the sustainability goal and person blocks follow the
+  language of the block as well
+* Added the missing English translations for the two "please provide the
+  CRIS ID" errors and for the failed-request message
+* English CRIS output switches to en_US rather than en_GB, because
+  WordPress refuses to switch to a locale whose language pack is not
+  installed; an English block on a German site therefore came out in
+  German, and so did the month names of its dates
+* The activation warnings for an outdated PHP or WordPress version were
+  never translated at all, because their catalogue entries still carried
+  the old unnumbered placeholders; the English WordPress warning also
+  left out the installed version
+* The "CRIS data is currently unavailable" notice was never translated
+  either: the catalogue entry was still missing the word "CRIS-" that the
+  message has carried for some time
 
 = 3.29.29 =
 * The "seit" and "bis" prefixes of an open-ended date range now follow the
