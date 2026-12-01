@@ -4,7 +4,7 @@ Tags: research, cris, fau, publications, projects
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 3.29.31
+Stable tag: 3.29.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,36 @@ From the public CRIS webservice at cris.fau.de. Responses are cached as
 transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
+
+= 3.29.32 =
+* All 141 remaining labels of the project, publication, activity,
+  equipment, standardisation, research area, patent, organisation and
+  award blocks follow the language of the block instead of the language
+  the surrounding site happens to resolve to
+* Added the twelve missing English translations of the standardisation
+  labels and the two the British catalogue was still missing, so both
+  English catalogues are now complete
+* A research field with no projects, or an unreachable CRIS, made
+  `projListe()` return null against its declared string return type,
+  which was a fatal error on the page; it now reports the empty result
+  like every other list
+* Project output carries the `lang` attribute of its block, which it was
+  the only block type never to set
+* Fetch failures in the single and custom project views were swallowed
+  silently and rendered nothing at all; they report now
+* The synchronisation builds its renderers in the language of the site
+  rather than always in German, and its check for a failed project
+  renderer tested the wrong value and so never fired
+* Activity lists and single activities were wrapped in their language
+  container twice, which put a nested duplicate div around the output
+* An unreachable CRIS no longer renders nothing at all in any block: the
+  fourteen places that swallowed the error report it, and the single
+  research area, single publication and equipment publication views
+  report an empty result instead of returning silently
+* Equipment reported an empty result in its own words, so it skipped the
+  notice for an unreachable CRIS; it uses the shared message now
+* Every block writes the same language container, with the plugin slug as
+  a CSS class and the language escaped
 
 = 3.29.31 =
 * The empty-result paragraph of every CRIS block follows the language of

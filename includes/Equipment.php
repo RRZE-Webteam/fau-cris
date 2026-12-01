@@ -40,7 +40,7 @@ class Equipment
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $sc_lang)
             );
         }
         if (in_array($einheit, array("person", "orga", "equipment"))) {
@@ -53,10 +53,10 @@ class Equipment
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
         //var_dump($this->sc_lang);
         //var_dump($this->page_lang);
@@ -78,7 +78,11 @@ class Equipment
         try {
             $equiArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-equipment-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $equiArray = array();
         }
 
         if (!count($equiArray)) {
@@ -107,7 +111,11 @@ class Equipment
             try {
                 $equiArray = $ws->by_id($this->id);
             } catch (\Throwable $ex) {
-                return;
+                $this->fetchError = new \WP_Error(
+                    'cris-equipment-fetch-failed',
+                    Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+                );
+                $equiArray = array();
             }
         } else {
             $constructionYearStart = (isset($param['constructionyearstart']) && $param['constructionyearstart'] != '') ? $param['constructionyearstart'] : '';
@@ -122,7 +130,7 @@ class Equipment
         }
 
         if (!count($equiArray)) {
-            $output = '<p>' . __('Es wurden leider kein Equipment gefunden.', 'fau-cris') . '</p>';
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider kein Equipment gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -163,7 +171,7 @@ class Equipment
         $equiArray = $this->fetch_equipments($manufacturer, $location, $constructionYear, $constructionYearStart, $constructionYearEnd);
 
         if (!count($equiArray)) {
-            $output = '<p>' . __('Es wurden leider kein Equipment gefunden.', 'fau-cris') . '</p>';
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider kein Equipment gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -277,10 +285,10 @@ class Equipment
                 $equilist .= $model;
             }
             if ($constructionYear) {
-                $equilist .= ' (' . __('Bj.', 'fau-cris') . ' ' . $constructionYear . ')';
+                $equilist .= ' (' . Tools::label('Bj.', $this->sc_lang) . ' ' . $constructionYear . ')';
             }
             if ($location) {
-                $equilist .= '<br />' . __('Standort', 'fau-cris') . ': ' . $location;
+                $equilist .= '<br />' . Tools::label('Standort', $this->sc_lang) . ': ' . $location;
             }
             $equilist .= $item_close;
             if ($display === 'no-list') {
@@ -373,27 +381,27 @@ class Equipment
             if (!in_array('details', $hide)) {
                 $equilist .= "<div class=\"equipment-details\">";
                 if (!in_array('manufacturer', (array)$hide) && !empty($manufacturer)) {
-                    $equilist .= "<strong>" . __('Hersteller', 'fau-cris') . ': </strong>' . $manufacturer;
+                    $equilist .= "<strong>" . Tools::label('Hersteller', $this->sc_lang) . ': </strong>' . $manufacturer;
                 }
                 if (!in_array('model', (array)$hide) && !empty($model)) {
-                    $equilist .= "<br /><strong>" . __('Modell', 'fau-cris') . ': </strong>' . $model;
+                    $equilist .= "<br /><strong>" . Tools::label('Modell', $this->sc_lang) . ': </strong>' . $model;
                 }
                 if (!in_array('constructionYear', (array)$hide) && !empty($constructionYear)) {
-                    $equilist .= "<br /><strong>" . __('Baujahr', 'fau-cris') . ': </strong>' . $constructionYear;
+                    $equilist .= "<br /><strong>" . Tools::label('Baujahr', $this->sc_lang) . ': </strong>' . $constructionYear;
                 }
                 if (!in_array('location', (array)$hide) && !empty($location)) {
-                    $equilist .= "<br /><strong>" . __('Standort', 'fau-cris') . ': </strong>' . $location;
+                    $equilist .= "<br /><strong>" . Tools::label('Standort', $this->sc_lang) . ': </strong>' . $location;
                 }
                 if (!in_array('url', (array)$hide) && !empty($url)) {
-                    $equilist .= "<br /><strong>" . __('URL', 'fau-cris') . ': </strong>' . $url;
+                    $equilist .= "<br /><strong>" . Tools::label('URL', $this->sc_lang) . ': </strong>' . $url;
                 }
                 if (!in_array('year', (array)$hide) && !empty($year)) {
-                    $equilist .= "<br /><strong>" . __('Jahr', 'fau-cris') . ': </strong>' . $year;
+                    $equilist .= "<br /><strong>" . Tools::label('Jahr', $this->sc_lang) . ': </strong>' . $year;
                 }
                 if (!in_array('funding', $hide)) {
                     $funding = $this->get_equipment_funding($id);
                     if ($funding) {
-                        $equilist .=  "<br /><strong>" . __('Mittelgeber', 'fau-cris') . ": </strong>" . implode(', ', $funding);
+                        $equilist .=  "<br /><strong>" . Tools::label('Mittelgeber', $this->sc_lang) . ": </strong>" . implode(', ', $funding);
                     }
                 }
                 $equilist .= "</div>";
@@ -401,7 +409,7 @@ class Equipment
             if (!in_array('fields', $hide)) {
                 $fields = $this->get_equipment_fields($id);
                 if ($fields) {
-                    $equilist .= "<h4>" . __('Einsatz in Forschungsbereichen', 'fau-cris') . ': </h4>';
+                    $equilist .= "<h4>" . Tools::label('Einsatz in Forschungsbereichen', $this->sc_lang) . ': </h4>';
                     $equilist .= "<ul>";
                     foreach ($fields as $_k => $field) {
                         switch ($this->sc_lang) {
@@ -429,7 +437,7 @@ class Equipment
             if (!in_array('projects', $hide)) {
                 $projects = $this->get_equipment_projects($id);
                 if ($projects) {
-                    $equilist .= "<h4>" . __('Einsatz in Forschungsprojekten', 'fau-cris') . ': </h4>';
+                    $equilist .= "<h4>" . Tools::label('Einsatz in Forschungsprojekten', $this->sc_lang) . ': </h4>';
                     $equilist .= "<ul>";
                     foreach ($projects as $_k => $project) {
                         switch ($this->sc_lang) {
@@ -457,7 +465,7 @@ class Equipment
             if (!in_array('publications', $hide)) {
                 $publications = $this->get_equipment_publications($id, $quotation);
                 if ($publications) {
-                    $equilist .= "<h4>" . __('Zugehörige Publikationen', 'fau-cris') . ': </h4>' . $publications;
+                    $equilist .= "<h4>" . Tools::label('Zugehörige Publikationen', $this->sc_lang) . ': </h4>' . $publications;
                 }
             }
         }
@@ -526,10 +534,10 @@ class Equipment
                 $output .= $model;
             }
             if ($constructionYear) {
-                $output .= ' (' . __('Bj.', 'fau-cris') . ' ' . $constructionYear . ')';
+                $output .= ' (' . Tools::label('Bj.', $this->sc_lang) . ' ' . $constructionYear . ')';
             }
             if ($location) {
-                $output .= '<br />' . __('Standort', 'fau-cris') . ': ' . $location;
+                $output .= '<br />' . Tools::label('Standort', $this->sc_lang) . ': ' . $location;
             }
             $output .= '[/collapse]';
         }
@@ -604,27 +612,27 @@ class Equipment
             if (!in_array('details', $hide)) {
                 $output .= "<div class=\"equipment-details\">";
                 if (!in_array('manufacturer', (array)$hide) && !empty($manufacturer)) {
-                    $output .= "<strong>" . __('Hersteller', 'fau-cris') . ': </strong>' . $manufacturer;
+                    $output .= "<strong>" . Tools::label('Hersteller', $this->sc_lang) . ': </strong>' . $manufacturer;
                 }
                 if (!in_array('model', (array)$hide) && !empty($model)) {
-                    $output .= "<br /><strong>" . __('Modell', 'fau-cris') . ': </strong>' . $model;
+                    $output .= "<br /><strong>" . Tools::label('Modell', $this->sc_lang) . ': </strong>' . $model;
                 }
                 if (!in_array('constructionYear', (array)$hide) && !empty($constructionYear)) {
-                    $output .= "<br /><strong>" . __('Baujahr', 'fau-cris') . ': </strong>' . $constructionYear;
+                    $output .= "<br /><strong>" . Tools::label('Baujahr', $this->sc_lang) . ': </strong>' . $constructionYear;
                 }
                 if (!in_array('location', (array)$hide) && !empty($location)) {
-                    $output .= "<br /><strong>" . __('Standort', 'fau-cris') . ': </strong>' . $location;
+                    $output .= "<br /><strong>" . Tools::label('Standort', $this->sc_lang) . ': </strong>' . $location;
                 }
                 if (!in_array('url', (array)$hide) && !empty($url)) {
-                    $output .= "<br /><strong>" . __('URL', 'fau-cris') . ': </strong>' . $url;
+                    $output .= "<br /><strong>" . Tools::label('URL', $this->sc_lang) . ': </strong>' . $url;
                 }
                 if (!in_array('year', (array)$hide) && !empty($year)) {
-                    $output .= "<br /><strong>" . __('Jahr', 'fau-cris') . ': </strong>' . $year;
+                    $output .= "<br /><strong>" . Tools::label('Jahr', $this->sc_lang) . ': </strong>' . $year;
                 }
                 if (!in_array('funding', $hide)) {
                     $funding = $this->get_equipment_funding($id);
                     if ($funding) {
-                        $output .=  "<br /><strong>" . __('Mittelgeber', 'fau-cris') . ": </strong>" . implode(', ', $funding);
+                        $output .=  "<br /><strong>" . Tools::label('Mittelgeber', $this->sc_lang) . ": </strong>" . implode(', ', $funding);
                     }
                 }
                 $output .= "</div>";
@@ -895,7 +903,7 @@ class Equipment
         } catch (\Throwable $ex) {
             return new \WP_Error(
                 'cris-standardizations-error',
-                __('Es gab ein Problem beim Abrufen der Standardisierungen.', 'fau-cris'),
+                Tools::label('Es gab ein Problem beim Abrufen der Standardisierungen.', $this->sc_lang),
                 array('exception' => $ex->getMessage())
             );
         }

@@ -39,7 +39,7 @@ class Organisation
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation an.', $sc_lang)
             );
         }
 
@@ -47,10 +47,10 @@ class Organisation
         $this->einheit = "orga";
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -62,7 +62,11 @@ class Organisation
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-organisation-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $orgaArray = array();
         }
 
         if (!count($orgaArray)) {
@@ -84,7 +88,11 @@ class Organisation
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-organisation-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $orgaArray = array();
         }
 
         if (!count($orgaArray)) {
@@ -104,7 +112,11 @@ class Organisation
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-organisation-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $orgaArray = array();
         }
         if (!count($orgaArray)) {
             $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Informationen gefunden.', $this->sc_lang);

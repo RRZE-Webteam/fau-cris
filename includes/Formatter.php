@@ -92,6 +92,10 @@ class Formatter
             if (!empty($value)) {
                 $final[$value][] = $single_dataset;
             } else {
+                // The bucket for datasets without a value for the grouping key
+                // doubles as the heading a renderer prints for that group, so
+                // it stays on the WordPress locale: the renderers look the
+                // bucket up by the same __() call and the two have to agree.
                 $final[__('O.A.', 'fau-cris')][] = $single_dataset;
             }
         }

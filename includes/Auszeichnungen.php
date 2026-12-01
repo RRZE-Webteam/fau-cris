@@ -52,7 +52,7 @@ class Auszeichnungen
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error= new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', $sc_lang)
             );
         }
         if (in_array($einheit, array("person", "orga", "award", "awardnameid"))) {
@@ -65,10 +65,10 @@ class Auszeichnungen
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -281,7 +281,11 @@ class Auszeichnungen
         try {
             $awardArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-awards-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $awardArray = array();
         }
 
         if (!count($awardArray)) {
@@ -308,7 +312,11 @@ class Auszeichnungen
         try {
             $awardArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-awards-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $awardArray = array();
         }
 
         if (!count($awardArray)) {

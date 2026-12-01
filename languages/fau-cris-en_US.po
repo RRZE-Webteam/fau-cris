@@ -882,6 +882,54 @@ msgstr "Participating Researchers"
 msgid "Es wurde leider kein Eintrag gefunden."
 msgstr "No entry found."
 
+#: includes/Standardisierungen.php
+msgid "Arbeitsgruppe"
+msgstr "Working group"
+
+#: includes/Standardisierungen.php
+msgid "Autor/-innen"
+msgstr "Authors"
+
+#: includes/Standardisierungen.php
+msgid "Beitrag zum Dokument (Nummer)"
+msgstr "Contribution to the document (number)"
+
+#: includes/Standardisierungen.php
+msgid "Datum"
+msgstr "Date"
+
+#: includes/Standardisierungen.php
+msgid "Es gab ein Problem beim Abrufen der Standardisierungen."
+msgstr "There was a problem retrieving the standardisations."
+
+#: includes/Standardisierungen.php
+msgid "Gremium"
+msgstr "Committee"
+
+#: includes/Standardisierungen.php
+msgid "Meeting"
+msgstr "Meeting"
+
+#: includes/Standardisierungen.php
+msgid "Nummer des Dokuments"
+msgstr "Document number"
+
+#: includes/Standardisierungen.php
+msgid "Organisation"
+msgstr "Organisation"
+
+#: includes/Standardisierungen.php
+msgid "Ort"
+msgstr "Place"
+
+#: includes/Standardisierungen.php
+msgid "Veranstalter"
+msgstr "Organiser"
+
+#: includes/Standardisierungen.php
+msgid "Übernahme in öffentliches Dokument (Nummer)"
+msgstr "Adoption into a public document (number)"
+
 #: includes/Sustainability.php
 msgid "Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an."
 msgstr "Please provide the CRIS ID of the sustainability goal."

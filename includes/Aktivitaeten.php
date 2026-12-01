@@ -53,7 +53,7 @@ class Aktivitaeten
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $sc_lang)
             );
         }
         if (in_array($einheit, array("person", "orga", "activity"))) {
@@ -66,10 +66,10 @@ class Aktivitaeten
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -109,7 +109,7 @@ class Aktivitaeten
             $activityList = $res[$order];
         }
 
-        $output = $this->langdiv_open . $this->make_list($activityList, $showname, $showyear, $showactivityname, $showtype) . $this->langdiv_close;
+        $output = $this->make_list($activityList, $showname, $showyear, $showactivityname, $showtype);
 
         return $this->langdiv_open . $output . $this->langdiv_close;
     }
@@ -170,7 +170,7 @@ class Aktivitaeten
             foreach ($activityList as $array_year => $activities) {
                 if (empty($year)) {
                     $output .= '<h3 class="clearfix clear">';
-                    $output .= !empty($array_year) ? $array_year : __('Ohne Jahr', 'fau-cris');
+                    $output .= !empty($array_year) ? $array_year : Tools::label('Ohne Jahr', $this->sc_lang);
                     $output .= '</h3>';
                 }
                 $output .= $this->make_list($activities, $showname, $showyear, $showactivityname, $showtype);
@@ -273,7 +273,11 @@ class Aktivitaeten
         try {
             $activityArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-activities-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $activityArray = array();
         }
 
         if (!count($activityArray)) {
@@ -281,7 +285,7 @@ class Aktivitaeten
             return $output;
         }
 
-        $output = $this->langdiv_open . $this->make_list($activityArray, $showname, $showyear, $showactivityname) . $this->langdiv_close;
+        $output = $this->make_list($activityArray, $showname, $showyear, $showactivityname);
 
         return $this->langdiv_open . $output . $this->langdiv_close;
     }
@@ -530,7 +534,7 @@ class Aktivitaeten
             }
             if (!empty($activity_name)) {
                 global $post;
-                $activitylist .= " <strong><a href=\"" . Tools::get_item_url("activities", $activity_name, $activity_id, $post->ID, $this->sc_lang) . "\" target=\"blank\" title=\"" . __('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_name . "</a></strong>";
+                $activitylist .= " <strong><a href=\"" . Tools::get_item_url("activities", $activity_name, $activity_id, $post->ID, $this->sc_lang) . "\" target=\"blank\" title=\"" . Tools::label('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', $this->sc_lang) . "\">" . $activity_name . "</a></strong>";
             }
             if (!empty($activity_detail)) {
                 $activitylist .= " (" . $activity_detail . ")";
@@ -542,22 +546,22 @@ class Aktivitaeten
                 $activitylist .= '<br />' . $activity_date;
             }
             if (!empty($activity_eventname)) {
-                $activitylist .= ", " . __('Veranstaltung', 'fau-cris') . ": " . $activity_eventname;
+                $activitylist .= ", " . Tools::label('Veranstaltung', $this->sc_lang) . ": " . $activity_eventname;
             }
             if (!empty($activity_nameofshow)) {
-                $activitylist .= ", " . __('In', 'fau-cris') . ": \"" . $activity_nameofshow . "\"";
+                $activitylist .= ", " . Tools::label('In', $this->sc_lang) . ": \"" . $activity_nameofshow . "\"";
             }
             if (!empty($activity_location)) {
                 $activitylist .= ", " . $activity_location ."<br />";
             }
             if (!empty($activity_url)) {
-                $activitylist .= self::line_break($activitylist) . "URL: <a href=\"" . $activity_url . "\" target=\"blank\" title=\"" . __('Link in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_url . "</a>" .'<br />';
+                $activitylist .= self::line_break($activitylist) . "URL: <a href=\"" . $activity_url . "\" target=\"blank\" title=\"" . Tools::label('Link in neuem Fenster &ouml;ffnen', $this->sc_lang) . "\">" . $activity_url . "</a>" .'<br />';
             }
             if (!empty($activity_description_function)) {
-               $activitylist .= self::line_break($activitylist) . __('Funktion', 'fau-cris') . ": " . $activity_description_function . '<br />';
+               $activitylist .= self::line_break($activitylist) . Tools::label('Funktion', $this->sc_lang) . ": " . $activity_description_function . '<br />';
             }
              if (!empty($activity_additionalinfo)) {
-               $activitylist .= self::line_break($activitylist) . __('Weitere Angaben', 'fau-cris') . ": " . $activity_additionalinfo . '<br />' ;
+               $activitylist .= self::line_break($activitylist) . Tools::label('Weitere Angaben', $this->sc_lang) . ": " . $activity_additionalinfo . '<br />' ;
             }
 
             if ($this->einheit != "activity") {
