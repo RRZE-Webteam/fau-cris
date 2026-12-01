@@ -887,25 +887,46 @@ public static function sortByKey(array &$array, string $key): void {
         return $person;
     }
 
-    public static function make_date($start, $end): string
+    /*
+     * Date or date range of a CRIS item. The prefix of an open-ended range
+     * belongs to the CRIS output and therefore follows the language of the
+     * block, like the names from Dicts next to it, rather than the WordPress
+     * locale: the surrounding site may well resolve that locale to another
+     * language than the one the block was asked to display.
+     */
+    public static function make_date($start, $end, $lang = 'de'): string
     {
+        // Both the order of the parts and the month names come from the block,
+        // not from the site: the site-wide date format can only describe one
+        // language, which left a German block reading "Oktober 1, 2025".
+        $format = $lang == 'en' ? 'j F Y' : 'j. F Y';
+        $switched = switch_to_locale($lang == 'en' ? 'en_GB' : 'de_DE');
         $date = '';
         if ($start != '') {
-            $start = date_i18n(get_option('date_format'), strtotime($start));
+            $start = date_i18n($format, strtotime($start));
         }
         if ($end != '') {
-            $end = date_i18n(get_option('date_format'), strtotime($end));
+            $end = date_i18n($format, strtotime($end));
+        }
+        if ($switched) {
+            restore_previous_locale();
         }
         if ($start != '' && $end != '') {
             $date = $start . " - " . $end;
         } elseif ($start != '' && $end == '') {
-            $date = __('seit', 'fau-cris') . " " . $start;
+            $date = ($lang == 'en' ? 'since' : 'seit') . " " . $start;
         } elseif ($start == '' && $end != '') {
-            $date = __('bis', 'fau-cris') . " " . $end;
+            $date = ($lang == 'en' ? 'till' : 'bis') . " " . $end;
         }
         return $date;
     }
 
+    /*
+     * Link to a CRIS item: a local page carrying its title where the site has
+     * one, otherwise its permalink on cris.fau.de. Both the title searched for
+     * and $lang describe the displayed content, so callers pass the language of
+     * the block rather than the language of the surrounding page.
+     */
     public static function get_item_url($item, $title, $cris_id, $page_id = '', $lang = 'de')
     {
         // First search in subpages

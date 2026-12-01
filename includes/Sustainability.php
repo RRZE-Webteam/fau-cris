@@ -128,9 +128,9 @@ class Sustainability
             unset($sdg['attributes']);
 
             $code = isset($sdg['code']) ? trim($sdg['code']) : '';
-            $name = ($this->page_lang == 'en' && !empty($sdg['name_en'])) ? $sdg['name_en'] : ($sdg['name'] ?? '');
-            $namelong = ($this->page_lang == 'en' && !empty($sdg['namelong_en'])) ? $sdg['namelong_en'] : ($sdg['namelong'] ?? '');
-            $description = ($this->page_lang == 'en' && !empty($sdg['description_en'])) ? $sdg['description_en'] : ($sdg['description'] ?? '');
+            $name = ($this->sc_lang == 'en' && !empty($sdg['name_en'])) ? $sdg['name_en'] : ($sdg['name'] ?? '');
+            $namelong = ($this->sc_lang == 'en' && !empty($sdg['namelong_en'])) ? $sdg['namelong_en'] : ($sdg['namelong'] ?? '');
+            $description = ($this->sc_lang == 'en' && !empty($sdg['description_en'])) ? $sdg['description_en'] : ($sdg['description'] ?? '');
 
             // Code und Kurzname (zweisprachig) in einer Überschrift,
             // z. B. "SDG 3 – Gesundheit und Wohlergehen".

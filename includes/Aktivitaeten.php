@@ -331,6 +331,16 @@ class Aktivitaeten
      * Ausgabe der Patents
      */
 
+    /*
+     * A line break for a segment that needs a line of its own, unless the
+     * output already ends with one. The date, event, journal and location
+     * segments share a line, and only the location closes it.
+     */
+    private static function line_break(string $list): string
+    {
+        return str_ends_with($list, '<br />') ? '' : '<br />';
+    }
+
     private function make_list($activities, $name = 1, $year = 1, $activityname = 1, $showtype = 1): string
     {
         if ($this->einheit == "activity") {
@@ -371,7 +381,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['mandate start'];
                     $activity_enddate = $activity['mandate end'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['mirror_orga'];
                     $activity_description_function=$activity["description function"];
@@ -384,7 +394,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['city'];
                     $activity_description_function=$activity["description function"];
@@ -397,7 +407,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -410,7 +420,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -423,7 +433,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -436,7 +446,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['mirror_eorg'];
                     $activity_description_function=$activity["description function"];
@@ -449,7 +459,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['mandate start'];
                     $activity_enddate = $activity['mandate end'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -503,7 +513,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['mirror_eorg'];
                     $activity_description_function=$activity["description function"];
@@ -520,7 +530,7 @@ class Aktivitaeten
             }
             if (!empty($activity_name)) {
                 global $post;
-                $activitylist .= " <strong><a href=\"" . Tools::get_item_url("activities", $activity_name, $activity_id, $post->ID, $this->page_lang) . "\" target=\"blank\" title=\"" . __('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_name . "</a></strong>";
+                $activitylist .= " <strong><a href=\"" . Tools::get_item_url("activities", $activity_name, $activity_id, $post->ID, $this->sc_lang) . "\" target=\"blank\" title=\"" . __('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_name . "</a></strong>";
             }
             if (!empty($activity_detail)) {
                 $activitylist .= " (" . $activity_detail . ")";
@@ -541,13 +551,13 @@ class Aktivitaeten
                 $activitylist .= ", " . $activity_location ."<br />";
             }
             if (!empty($activity_url)) {
-                $activitylist .= "URL: <a href=\"" . $activity_url . "\" target=\"blank\" title=\"" . __('Link in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_url . "</a>" .'<br />';
+                $activitylist .= self::line_break($activitylist) . "URL: <a href=\"" . $activity_url . "\" target=\"blank\" title=\"" . __('Link in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_url . "</a>" .'<br />';
             }
             if (!empty($activity_description_function)) {
-               $activitylist .=  __('Funktion', 'fau-cris') . ": " . $activity_description_function . '<br />';
+               $activitylist .= self::line_break($activitylist) . __('Funktion', 'fau-cris') . ": " . $activity_description_function . '<br />';
             }
              if (!empty($activity_additionalinfo)) {
-               $activitylist .= __('Weitere Angaben', 'fau-cris') . ": " . $activity_additionalinfo . '<br />' ;
+               $activitylist .= self::line_break($activitylist) . __('Weitere Angaben', 'fau-cris') . ": " . $activity_additionalinfo . '<br />' ;
             }
 
             if ($this->einheit != "activity") {

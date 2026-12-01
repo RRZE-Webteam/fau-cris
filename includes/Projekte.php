@@ -22,11 +22,12 @@ class Projekte
     public $order;
     public $cris_project_link;
     public $page_lang;
+    public $sc_lang;
     public $einheit;
     public \WP_Error|null $error = null;
     public ?\WP_Error $fetchError = null;
 
-    public function __construct($einheit = '', $id = '', $page_lang = 'de')
+    public function __construct($einheit = '', $id = '', $page_lang = 'de', $sc_lang = 'de')
     {
         if (isset($_SERVER['PHP_SELF']) && strpos(sanitize_text_field(wp_unslash($_SERVER['PHP_SELF'])), "vkdaten/tools/")) {
             $this->cms = 'wbk';
@@ -49,6 +50,7 @@ class Projekte
         }
 
         $this->page_lang = $page_lang;
+        $this->sc_lang = $sc_lang;
      
         if (in_array($einheit, array("person", "orga", "award", "awardnameid", "project", "field"))) {
             $this->einheit = $einheit;
@@ -81,7 +83,7 @@ class Projekte
              $b_cftitle_en=$this->normalizeTitle($b->attributes['cftitle_en']);
             $b_cftitle_de=$this->normalizeTitle($b->attributes['cftitle']);
 
-      switch ($this->page_lang) {
+      switch ($this->sc_lang) {
                 case 'en':
                     $aTitle = ($a_cftitle_en != '') ? $a_cftitle_en : $a_cftitle_de;
                     $bTitle = ($b_cftitle_en != '') ?  $b_cftitle_en : $b_cftitle_de;
@@ -210,7 +212,7 @@ class Projekte
 
         $output = '';
         foreach ($projList as $array_role => $projects) {
-            $title = Tools::getTitle('projectroles', $array_role, $this->page_lang);
+            $title = Tools::getTitle('projectroles', $array_role, $this->sc_lang);
             $output .= '<h3>' . $title . '</h3>';
             if ($content == '') {
                 $output .= $this->make_list($projects, $hide);
@@ -345,7 +347,7 @@ class Projekte
                 $expandall = '';
             }
             foreach ($projList as $array_type => $projects) {
-                $title = Tools::getTitle('projects', $array_type, $this->page_lang);
+                $title = Tools::getTitle('projects', $array_type, $this->sc_lang);
                 if (!empty($param['order2']) && $param['order2']==='title') {
                     uasort($projects, [$this,'project_title_filter']);
                  }
@@ -360,7 +362,7 @@ class Projekte
                     uasort($projects, [$this,'project_title_filter']);
                  }
                 if (empty($type)) {
-                    $title = Tools::getTitle('projects', $array_type, $this->page_lang);
+                    $title = Tools::getTitle('projects', $array_type, $this->sc_lang);
                     $output .= "<h3>";
                     $output .= $title;
                     $output .= "</h3>";
@@ -574,7 +576,7 @@ class Projekte
             $imgs = self::get_project_images($project['ID']);
             $proj_details = array();
 
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -588,8 +590,8 @@ class Projekte
             $proj_details['#title#'] = htmlentities($title, ENT_QUOTES);
             $proj_details['#description#'] = strip_tags($description,Tools::$whitelist_tags);
 
-            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->page_lang);
-            $proj_details['#parentprojecttitle#'] = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->sc_lang);
+            $proj_details['#parentprojecttitle#'] = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
             $leaderIDs = explode(",", $project['relpersidlead']);
             $collIDs = explode(",", $project['relpersidcoll']);
             $persons = $this->get_project_persons($id, $leaderIDs, $collIDs);
@@ -612,7 +614,7 @@ class Projekte
             $proj_details['#funding#'] = implode(', ', $funding);
             $proj_details['#url#'] = $project['cfuri'];
             $proj_details['#acronym#'] = $project['cfacro'];
-            $description = ($this->page_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
+            $description = ($this->sc_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
             $proj_details['#publications#'] = $this->get_project_publications($id, $param);
             $proj_details['#image1#'] = '';
             if (count($imgs)) {
@@ -658,7 +660,7 @@ class Projekte
             $imgs = self::get_project_images($project['ID']);
 
             $proj_details = array();
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -671,8 +673,8 @@ class Projekte
             }
             $proj_details['#title#'] = htmlentities($title, ENT_QUOTES);
             $proj_details['#description#'] = strip_tags($description,Tools::$whitelist_tags);
-            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->page_lang);
-            $proj_details['#parentprojecttitle#'] = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->sc_lang);
+            $proj_details['#parentprojecttitle#'] = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
             $start = $project['cfstartdate'];
             $proj_details['#start#'] = date_i18n(get_option('date_format'), strtotime($start));
             $end = $project['cfenddate'];
@@ -682,7 +684,7 @@ class Projekte
             $proj_details['#funding#'] = implode(', ', $funding);
             $proj_details['#url#'] = $project['cfuri'];
             $proj_details['#acronym#'] = $project['cfacro'];
-            $description = ($this->page_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
+            $description = ($this->sc_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
             $proj_details['#image1#'] = '';
             if (count($imgs)) {
                 $i = 1;
@@ -730,7 +732,7 @@ class Projekte
             unset($project['attributes']);
 
             $id = $project['ID'];
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -744,7 +746,7 @@ class Projekte
             $title = htmlentities($title, ENT_QUOTES);
             $description = str_replace(["\n", "\t", "\r"], '', $description);
             $description = strip_tags($description,Tools::$whitelist_tags);
-            $type = Tools::getName('projects', $project['project type'], $this->page_lang);
+            $type = Tools::getName('projects', $project['project type'], $this->sc_lang);
             $imgs = self::get_project_images($project['ID']);
             $acronym = $project['cfacro'];
 
@@ -768,7 +770,7 @@ class Projekte
             }
 
             if (!in_array('details', $param['hide'])) {
-                $parentprojecttitle = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+                $parentprojecttitle = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
                 $leaderIDs = explode(",", $project['relpersidlead']);
                 $collIDs = explode(",", $project['relpersidcoll']);
                 $persons = $this->get_project_persons($id, $leaderIDs, $collIDs);
@@ -882,7 +884,7 @@ class Projekte
             unset($project['attributes']);
 
             $id = $project['ID'];
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -896,7 +898,7 @@ class Projekte
             $title = htmlentities($title, ENT_QUOTES);
             $description = str_replace(["\n", "\t", "\r"], '', $description);
             $description = strip_tags($description,Tools::$whitelist_tags);
-            $type = Tools::getName('projects', $project['project type'], $this->page_lang);
+            $type = Tools::getName('projects', $project['project type'], $this->sc_lang);
             $acronym = $project['cfacro'];
 
             $projlist .= "<li>";
@@ -907,14 +909,14 @@ class Projekte
             }
 
             if (!in_array('details', $hide)) {
-                $parentprojecttitle = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+                $parentprojecttitle = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
                 $start = $project['cfstartdate'];
                 if (!in_array('end', $hide)) {
                     $end = (!empty($project['extension date'])) ? $project['extension date'] : ((!empty($project['cfenddate'])) ? $project['cfenddate'] : '');
                 } else {
                     $end = '';
                 }
-                $date = Tools::make_date($start, $end);
+                $date = Tools::make_date($start, $end, $this->sc_lang);
                 $funding = $this->get_project_funding($id);
                 $url = $project['cfuri'];
 
@@ -958,7 +960,7 @@ class Projekte
                         . '</div>';
             }
             if (!in_array('link', $hide) && !empty($id)) {
-                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->page_lang);
+                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->sc_lang);
                 $projlist .= "<div>" . " &#8594;<a href=\"" . $link . "\">" . __('Mehr Informationen', 'fau-cris') . "</a> </div>";
             }
             $projlist .= "</li>";
@@ -996,7 +998,7 @@ class Projekte
     private function make_accordion($projects, $hide = array(), $showtype = 1, $sdgTags = array())
     {
         global $post;
-        $lang_key = ($this->page_lang == 'en') ? '_en' : '';
+        $lang_key = ($this->sc_lang == 'en') ? '_en' : '';
         $projlist = '[accordion]';
         foreach ($projects as $project) {
             $project = (array) $project;
@@ -1007,7 +1009,7 @@ class Projekte
 
             $id = $project['ID'];
             $acronym = $project['cfacro'];
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -1036,7 +1038,7 @@ class Projekte
             $description = str_replace(['[', ']'], ['&#91;', '&#93;'], $description);
             
 
-            $type = Tools::getName('projects', $project['project type'], $this->page_lang);
+            $type = Tools::getName('projects', $project['project type'], $this->sc_lang);
 
 
             $projlist .= "[accordion-item title='" .
@@ -1054,7 +1056,7 @@ class Projekte
             } else {
                 $end = '';
             }
-            $date = Tools::make_date($start, $end);
+            $date = Tools::make_date($start, $end, $this->sc_lang);
             if (!empty($date)) {
                 $projlist .= "<strong>" . __('Laufzeit', 'fau-cris') . ': </strong>' . $date . '<br />';
             }
@@ -1107,7 +1109,7 @@ class Projekte
                 $projlist .= "<p class=\"abstract\">" . $description . '</p>';
             }
             if (!in_array('link', $hide) && !empty($id)) {
-                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->page_lang);
+                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->sc_lang);
                 $projlist .= "<p>" . "&#8594; <a href=\"" . $link . "\">" . __('Mehr Informationen', 'fau-cris') . "</a> </p>";
             }
             

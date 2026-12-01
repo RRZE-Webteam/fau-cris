@@ -243,7 +243,7 @@ class Auszeichnungen
                 $expandall = '';
             }
             foreach ($awardList as $array_type => $awards) {
-                $title = Tools::getTitle('awards', $array_type, $this->page_lang);
+                $title = Tools::getTitle('awards', $array_type, $this->sc_lang);
                 if ($display == 'gallery') {
                     $shortcode_data .= do_shortcode('[collapse title="' . $title . '"' .$openfirst . ']' . $this->make_gallery($awards, $showname, $showyear, $showawardname) . '[/collapse]');
                 } else {
@@ -255,7 +255,7 @@ class Auszeichnungen
         } else {
             foreach ($awardList as $array_type => $awards) {
                 if (empty($type)) {
-                    $title = Tools::getTitle('awards', $array_type, $this->page_lang);
+                    $title = Tools::getTitle('awards', $array_type, $this->sc_lang);
                     $output .= '<h3 class="clearfix clear">';
                     $output .= $title;
                     $output .= "</h3>";
@@ -491,7 +491,7 @@ class Auszeichnungen
             $preistraeger_html = implode(", ", $preistraegerList);
 
             $award_details = array();
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $subtitle = ($award['description_subtitle_en'] != '') ? $award['description_subtitle_en'] : $award['description_subtitle'];
                     $description = ($award['reasonforaward_en'] != '') ? $award['reasonforaward_en'] : $award['reasonforaward'];
@@ -522,7 +522,7 @@ class Auszeichnungen
             $award_details['#description#'] = $description;
             //$award_details['#description#'] = wp_strip_all_tags($description);
             $award_details['#url_pressrelease#'] = $award['url_pressrelease'];
-            if ($this->page_lang == 'en' && $award['url_pressrelease_title_en'] != '') {
+            if ($this->sc_lang == 'en' && $award['url_pressrelease_title_en'] != '') {
                 $award_details['#title_pressrelease#'] = $award['url_pressrelease_title_en'];
             } else {
                 $award_details['#title_pressrelease#'] = $award['url_pressrelease_title'];

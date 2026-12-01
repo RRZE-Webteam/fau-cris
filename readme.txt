@@ -4,7 +4,7 @@ Tags: research, cris, fau, publications, projects
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 3.29.28
+Stable tag: 3.29.29
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,24 @@ From the public CRIS webservice at cris.fau.de. Responses are cached as
 transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
+
+= 3.29.29 =
+* The "seit" and "bis" prefixes of an open-ended date range now follow the
+  language of the CRIS block instead of the WordPress locale, so a German
+  block no longer says "since" on sites whose locale resolves to English
+* Project lists honour display_language again: the attribute was passed to a
+  constructor that did not accept it, so project titles, abstracts, umbrella
+  project titles and types always followed the page language
+* Awards, organisation descriptions, person pages and sustainability goals
+  pick their CRIS fields by the language of the block as well, instead of
+  labelling a block "en" while rendering German text
+* Links to cris.fau.de carry the language of the block rather than the
+  language of the surrounding page
+* Dates in CRIS output are written in the language of the block, so a German
+  block reads "1. Oktober 2025" instead of taking the month name from the
+  WordPress locale and the order of the parts from the site-wide date format
+* Restored the line break between an activity's date and its function, URL or
+  additional information, which ran together as "seit 1. Oktober 2025Funktion:"
 
 = 3.29.28 =
 * Fixed the project sync passing its arguments to the wrong parameters, which

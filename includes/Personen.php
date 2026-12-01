@@ -198,7 +198,7 @@ class Personen
     {
         $lang = 'de';
         $text = $person['unsdgdescription'] ?? '';
-        if ($this->page_lang == 'en' && !empty($person['unsdgdescription_en'])) {
+        if ($this->sc_lang == 'en' && !empty($person['unsdgdescription_en'])) {
             $lang = 'en';
             $text = $person['unsdgdescription_en'];
         }
@@ -292,7 +292,7 @@ class Personen
      */
     private function make_projects($param, $hidden, $hSub): string
     {
-        $projekte = new Projekte('person', $this->id, $this->page_lang);
+        $projekte = new Projekte('person', $this->id, $this->page_lang, $this->sc_lang);
         $ws = new CRIS_projects();
 
         $filter = null;
@@ -393,14 +393,14 @@ class Personen
                 if ($code === '') {
                     continue;
                 }
-                $name = ($this->page_lang == 'en' && !empty($sdg->attributes['name_en']))
+                $name = ($this->sc_lang == 'en' && !empty($sdg->attributes['name_en']))
                     ? $sdg->attributes['name_en']
                     : ($sdg->attributes['name'] ?? '');
 
                 $tags[$projectID][] = array(
                     'code' => $code,
                     'name' => $name,
-                    'url' => Tools::get_sdg_url($code, $this->page_lang)
+                    'url' => Tools::get_sdg_url($code, $this->sc_lang)
                 );
             }
         }

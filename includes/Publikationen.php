@@ -1526,7 +1526,7 @@ class Publikationen
     private function get_pub_projects($pub = null, $item = 'title')
     {
 
-        $liste = new Projekte();
+        $liste = new Projekte('', '', $this->page_lang, $this->sc_lang);
         if (is_wp_error($liste)) {
             return $liste->get_error_message();
         } else {

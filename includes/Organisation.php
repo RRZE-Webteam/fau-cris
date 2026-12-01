@@ -191,7 +191,7 @@ class Organisation
                 $output .= "</div>";
             }
             if (!empty($organisation['research_desc']) || !empty($organisation['research_desc_en'])) {
-                $research = ($this->page_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
+                $research = ($this->sc_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
                 $output .= "<p class=\"cris-research\">" . $research . "</p>";
             }
         }
@@ -229,7 +229,7 @@ class Organisation
             $details['#image#'] = $details['#image1#'];
             $details['#description#'] = '';
             if (!empty($organisation['research_desc']) || !empty($organisation['research_desc_en'])) {
-                $research = ($this->page_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
+                $research = ($this->sc_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
                 $details['#description#'] .= "<p class=\"cris-research\">" . $research . "</p>";
             }
             $output .= strtr($custom_text, $details);
