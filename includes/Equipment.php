@@ -73,7 +73,7 @@ class Equipment
 
     public function singleEquipment($hide = array(), $quotation = '')
     {
-        $ws = new CRIS_equipments();
+        $ws = new CRIS_equipments($this->sc_lang);
 
         try {
             $equiArray = $ws->by_id($this->id);
@@ -106,7 +106,7 @@ class Equipment
     public function customEquipment($content = '', $param = array())
     {
         if ($param['entity'] == 'equipment') {
-            $ws = new CRIS_equipments();
+            $ws = new CRIS_equipments($this->sc_lang);
             //var_dump($ws);
             try {
                 $equiArray = $ws->by_id($this->id);
@@ -893,7 +893,7 @@ class Equipment
 
       public function field_equipments($field, $param = array(), $return = 'list', $seed = false)
     {
-        $ws = new CRIS_equipments();
+        $ws = new CRIS_equipments($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -973,7 +973,7 @@ class Equipment
 
         $filter = Tools::equipment_filter($manufacturer, $location, $constructionYear, $constructionYearStart, $constructionYearEnd);
 
-        $ws = new CRIS_equipments();
+        $ws = new CRIS_equipments($this->sc_lang);
         $equiArray = array();
 
         try {
@@ -1009,7 +1009,7 @@ class CRIS_equipments extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
             );
         }
 
@@ -1029,7 +1029,7 @@ class CRIS_equipments extends Webservice
         if ($awarID === null || $awarID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
 	        );
         }
 
@@ -1049,7 +1049,7 @@ class CRIS_equipments extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die FIELD-ID des Forschungsbereichs an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die FIELD-ID des Forschungsbereichs an.', $this->lang)
             );
         }
         if (!is_array($fieldID)) {
@@ -1083,7 +1083,10 @@ class CRIS_equipments extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

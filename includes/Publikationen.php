@@ -610,7 +610,7 @@ class Publikationen
         $display = 'no-list',
         $listType='ol'
     ) {
-        $ws = new CRIS_publications();
+        $ws = new CRIS_publications($this->sc_lang);
 
         try {
             $pubArray = $ws->by_id($this->id);
@@ -655,9 +655,9 @@ class Publikationen
     {
         $pubArray = [];
 
-        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language']);
+        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language'], sc_lang: $this->sc_lang);
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_publications();
+            $ws = new CRIS_publications($this->sc_lang);
             if (isset($this->id) && !empty($this->id)) {
                 $project_id=$this->id;
             }
@@ -713,12 +713,12 @@ class Publikationen
 
         $pubArray = [];
 
-        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language']);
+        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language'], sc_lang: $this->sc_lang);
         if ($param['publications_notable'] == '1') {
-            $filter = Tools::publication_filter('', '', '', '', '', '', '', '', '1');
+            $filter = Tools::publication_filter('', '', '', '', '', '', '', '', '1', $this->sc_lang);
         }
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_publications();
+            $ws = new CRIS_publications($this->sc_lang);
             if ($seed) {
                 $ws->disable_cache();
             }
@@ -775,7 +775,7 @@ class Publikationen
 
     public function equiPub($equipment, $quotation = '', $seed = false, $publications_limit = '', $display_language = 'de')
     {
-        $ws = new CRIS_publications();
+        $ws = new CRIS_publications($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -845,9 +845,9 @@ class Publikationen
     {
         $pubArray = [];
 
-        $filter = Tools::publication_filter($year, $start, $end, $type, $subtype, $fau, $peerreviewed, $language);
+        $filter = Tools::publication_filter($year, $start, $end, $type, $subtype, $fau, $peerreviewed, $language, sc_lang: $this->sc_lang);
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_publications();
+            $ws = new CRIS_publications($this->sc_lang);
             if ($this->einheit === "orga") {
                 $pubArray = $ws->by_orga_id($this->id, $filter);
             }
@@ -1583,7 +1583,7 @@ class CRIS_publications extends Webservice
         if ($orgaID === null || $orgaID === "0" || $orgaID === "") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1606,7 +1606,7 @@ class CRIS_publications extends Webservice
         if ($persID === null || $persID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1632,7 +1632,7 @@ class CRIS_publications extends Webservice
         if ($publID === null || $publID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1652,7 +1652,7 @@ class CRIS_publications extends Webservice
         if ($projID === null || $projID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1672,7 +1672,7 @@ class CRIS_publications extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1712,7 +1712,7 @@ class CRIS_publications extends Webservice
         if ($equiID === null || $equiID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1747,7 +1747,10 @@ class CRIS_publications extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

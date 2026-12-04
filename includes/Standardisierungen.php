@@ -70,7 +70,7 @@ class Standardisierungen
 
     public function singleStandardization($hide = array())
     {
-        $ws = new CRIS_standardizations();
+        $ws = new CRIS_standardizations($this->sc_lang);
 
         try {
             $standardizationArray = $ws->by_id($this->id);
@@ -427,8 +427,8 @@ class Standardisierungen
 
     private function fetch_standardizations($year = '', $start = '', $end = '', $type = ''): array
     {
-        $filter = Tools::standardizations_filter($year, $start, $end, $type, );
-        $ws = new CRIS_standardizations();
+        $filter = Tools::standardizations_filter($year, $start, $end, $type, $this->sc_lang);
+        $ws = new CRIS_standardizations($this->sc_lang);
         $standardizationArray = array();
 
         try {
@@ -457,7 +457,7 @@ class Standardisierungen
 
     public function field_standardizations($field, $param = array(), $return = 'list', $seed = false)
     {
-        $ws = new CRIS_standardizations();
+        $ws = new CRIS_standardizations($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -580,7 +580,7 @@ class CRIS_standardizations extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
             );
         }
 
@@ -600,7 +600,7 @@ class CRIS_standardizations extends Webservice
         if ($persID === null || $persID === "0") {
 	        return new \WP_Error(
 		        'cris-pers-id-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
 	        );
         }
 
@@ -620,7 +620,7 @@ class CRIS_standardizations extends Webservice
         if ($stanID === null || $stanID === "0") {
 	        return new \WP_Error(
 		        'cris-id-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
 	        );
         }
 
@@ -640,7 +640,7 @@ class CRIS_standardizations extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die FIELD-ID des Forschungsbereichs an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die FIELD-ID des Forschungsbereichs an.', $this->lang)
             );
         }
         if (!is_array($fieldID)) {
@@ -674,7 +674,10 @@ class CRIS_standardizations extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

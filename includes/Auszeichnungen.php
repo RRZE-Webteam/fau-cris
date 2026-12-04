@@ -276,7 +276,7 @@ class Auszeichnungen
 
     public function singleAward($showname = 1, $showyear = 0, $showawardname = 1, $display = 'list')
     {
-        $ws = new CRIS_awards();
+        $ws = new CRIS_awards($this->sc_lang);
 
         try {
             $awardArray = $ws->by_id($this->id);
@@ -308,7 +308,7 @@ class Auszeichnungen
 
     public function customAward($content = '', $param = array())
     {
-        $ws = new CRIS_awards();
+        $ws = new CRIS_awards($this->sc_lang);
         try {
             $awardArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -342,9 +342,9 @@ class Auszeichnungen
             return array();
         }
 
-        $filter = Tools::award_filter($year, $start, $end, $type);
+        $filter = Tools::award_filter($year, $start, $end, $type, $this->sc_lang);
 
-        $ws = new CRIS_awards();
+        $ws = new CRIS_awards($this->sc_lang);
         $awardArray = array();
 
         try {
@@ -666,7 +666,7 @@ class CRIS_awards extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', $this->lang)
             );
         }
 
@@ -685,7 +685,7 @@ class CRIS_awards extends Webservice
         if ($persID === null || $persID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', $this->lang)
 	        );
         }
 
@@ -705,7 +705,7 @@ class CRIS_awards extends Webservice
         if ($awarID === null || $awarID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', $this->lang)
 	        );
         }
 
@@ -725,7 +725,7 @@ class CRIS_awards extends Webservice
         if ($awatID === null || $awatID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Auszeichnung an.', $this->lang)
 	        );
         }
 
@@ -760,7 +760,10 @@ class CRIS_awards extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

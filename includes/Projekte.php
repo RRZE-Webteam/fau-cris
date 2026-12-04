@@ -402,7 +402,7 @@ class Projekte
     public function singleProj($param = array())
     {
        
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         try {
             $projArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -442,7 +442,7 @@ class Projekte
 
     public function customProj($content = '', $param = array())
     {
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         try {
             $projArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -474,7 +474,7 @@ class Projekte
      */
     public function pubProj($pub, $seed = false)
     {
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -531,9 +531,9 @@ class Projekte
     {
         $awardArray = [];
 
-        $filter = Tools::project_filter($year, $start, $end, $type, $status);
+        $filter = Tools::project_filter($year, $start, $end, $type, $status, $this->sc_lang);
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_projects();
+            $ws = new CRIS_projects($this->sc_lang);
             if ($this->einheit == "orga") {
                 $awardArray = $ws->by_orga_id($this->id, $filter);
             } elseif ($this->einheit == "person") {
@@ -1167,7 +1167,7 @@ class Projekte
     public function fieldProj($field,$param=array(), $return = 'list', $seed = false)
     {
 
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -1223,7 +1223,7 @@ class Projekte
 
     public function fieldPersons($field,$param=array())
     {
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         try {
             $projArray = $ws->by_field($field);
         } catch (\Throwable $ex) {
@@ -1427,7 +1427,7 @@ class CRIS_projects extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1448,7 +1448,7 @@ class CRIS_projects extends Webservice
         if ($persID === null || $persID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1475,7 +1475,7 @@ class CRIS_projects extends Webservice
         if ($projID === null || $projID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1495,7 +1495,7 @@ class CRIS_projects extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
         if (!is_array($fieldID)) {
@@ -1515,7 +1515,7 @@ class CRIS_projects extends Webservice
         if ($pubID === null || $pubID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1536,7 +1536,7 @@ class CRIS_projects extends Webservice
          if ($projID === null || $projID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1572,7 +1572,10 @@ class CRIS_projects extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

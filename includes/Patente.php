@@ -266,7 +266,7 @@ class Patente
 	 */
     public function singlePatent($hide = '', $showname = 1, $showyear = 0, $showpatentname = 1)
     {
-        $ws = new CRIS_patents();
+        $ws = new CRIS_patents($this->sc_lang);
 
         try {
             $patentArray = $ws->by_id($this->id);
@@ -298,9 +298,9 @@ class Patente
 	 */
 
     private function fetch_patents($year = '', $start = '', $end = '', $type = ''): array {
-        $filter = Tools::patent_filter($year, $start, $end, $type);
+        $filter = Tools::patent_filter($year, $start, $end, $type, $this->sc_lang);
 
-        $ws = new CRIS_patents();
+        $ws = new CRIS_patents($this->sc_lang);
         $patentArray = array();
 
         try {
@@ -416,7 +416,7 @@ class CRIS_patents extends Webservice
         if ($orgaID === null || $orgaID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', $this->lang)
 	        );
         }
 
@@ -435,7 +435,7 @@ class CRIS_patents extends Webservice
         if ($persID === null || $persID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', $this->lang)
 	        );
         }
 
@@ -454,7 +454,7 @@ class CRIS_patents extends Webservice
         if ($awarID === null || $awarID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', $this->lang)
 	        );
         }
 
@@ -488,7 +488,10 @@ class CRIS_patents extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

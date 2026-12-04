@@ -76,7 +76,7 @@ class Personen
      */
     public function singlePerson($param = array())
     {
-        $ws = new CRIS_persons();
+        $ws = new CRIS_persons($this->sc_lang);
         try {
             $personArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -293,7 +293,7 @@ class Personen
     private function make_projects($param, $hidden, $hSub): string
     {
         $projekte = new Projekte('person', $this->id, $this->page_lang, $this->sc_lang);
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
 
         $filter = null;
         try {
@@ -419,7 +419,7 @@ class CRIS_persons extends Webservice
         if ($persID === null || $persID === "0" || $persID === '') {
             return new \WP_Error(
                 'cris-persid-error',
-                __('Bitte geben Sie die CRIS-ID der Person an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Person an.', $this->lang)
             );
         }
 
@@ -454,7 +454,10 @@ class CRIS_persons extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

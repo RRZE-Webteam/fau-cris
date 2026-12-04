@@ -268,7 +268,7 @@ class Aktivitaeten
         $showname = 1;
         $showyear = 0;
         $showactivityname = 1;
-        $ws = new CRIS_activities();
+        $ws = new CRIS_activities($this->sc_lang);
 
         try {
             $activityArray = $ws->by_id($this->id);
@@ -299,12 +299,12 @@ class Aktivitaeten
      */
 
     private function fetch_activities($year = '', $start = '', $end = '', $type = ''){
-        $filter = Tools::activity_filter($year, $start, $end, $type);
+        $filter = Tools::activity_filter($year, $start, $end, $type, $this->sc_lang);
         if (is_wp_error($filter)) {
             return $filter;
        }
 
-        $ws = new CRIS_activities();
+        $ws = new CRIS_activities($this->sc_lang);
         $activityArray = array();
 
         try {
@@ -590,7 +590,7 @@ class CRIS_activities extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return  new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -610,7 +610,7 @@ class CRIS_activities extends Webservice
         if ($persID === null || $persID === "0") {
             return  new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -630,7 +630,7 @@ class CRIS_activities extends Webservice
         if ($awarID === null || $awarID === "0") {
             return  new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -668,7 +668,10 @@ class CRIS_activities extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

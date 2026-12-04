@@ -1092,3 +1092,7 @@ msgstr ""
 #: includes/Personen.php
 msgid "Weniger anzeigen"
 msgstr ""
+
+#: includes/Forschungsbereiche.php
+msgid "Bitte geben Sie die CRIS-ID des Forschungsbereichs an."
+msgstr ""

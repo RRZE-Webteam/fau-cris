@@ -30,6 +30,19 @@ class Webservice
      */
     public ?\WP_Error $lastError = null;
 
+    /**
+     * Language of the block that asked for the data, so the error messages the
+     * webservice classes build come out in the same language as the labels the
+     * renderer prints around them. The WordPress locale is no use here: the FAU
+     * sites resolve it to English while the page itself stays German.
+     */
+    public string $lang = 'de';
+
+    public function __construct(string $lang = 'de')
+    {
+        $this->lang = $lang;
+    }
+
     private function fetch($url)
     {
         // When caching is disabled (force refresh), pass the bypass flag down so

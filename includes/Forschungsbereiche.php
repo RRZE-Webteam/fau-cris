@@ -115,7 +115,7 @@ class Forschungsbereiche
     public function singleField($param = array())
     {
         
-        $ws = new CRIS_fields();
+        $ws = new CRIS_fields($this->sc_lang);
         try {
             $fieldsArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -140,7 +140,7 @@ class Forschungsbereiche
 
     public function customField($content = '', $param = array())
     {
-        $ws = new CRIS_fields();
+        $ws = new CRIS_fields($this->sc_lang);
 
         try {
             $fieldsArray = $ws->by_id($this->id);
@@ -208,7 +208,7 @@ class Forschungsbereiche
     private function fetch_fields($seed = false): array
     {
         $filter = Tools::field_filter();
-        $ws = new CRIS_fields();
+        $ws = new CRIS_fields($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -581,7 +581,7 @@ class CRIS_fields extends Webservice
         if ($orgaID === null || $orgaID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', $this->lang)
 	        );
         }
 
@@ -601,7 +601,7 @@ class CRIS_fields extends Webservice
         if ($persID === null || $persID === "0") {
 	        return new \WP_Error(
 		        'cris-personid-error',
-		        __('Bitte geben Sie die CRIS-ID  des Forschungsbereichs an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID des Forschungsbereichs an.', $this->lang)
 	        );
         }
 
@@ -621,7 +621,7 @@ class CRIS_fields extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-fieldid-error',
-                __('Bitte geben Sie eine gültige Forschungsfeld-ID an.', 'fau-cris')
+                Tools::label('Bitte geben Sie eine gültige Forschungsfeld-ID an.', $this->lang)
             );
         }
 
@@ -641,7 +641,7 @@ class CRIS_fields extends Webservice
         if ($projID === null || $projID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', $this->lang)
 	        );
         }
 
@@ -676,7 +676,10 @@ class CRIS_fields extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

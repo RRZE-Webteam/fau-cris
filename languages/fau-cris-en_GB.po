@@ -949,3 +949,15 @@ msgstr "Read more"
 #: includes/Personen.php
 msgid "Weniger anzeigen"
 msgstr "Show less"
+
+#: includes/Forschungsbereiche.php
+msgid "Bitte geben Sie die CRIS-ID des Forschungsbereichs an."
+msgstr "Please provide the research field CRIS ID."
+
+#: includes/Equipment.php includes/Standardisierungen.php
+msgid "Bitte geben Sie die FIELD-ID des Forschungsbereichs an."
+msgstr "Please provide the research field FIELD ID."
+
+#: includes/Tools.php
+msgid "Falscher Parameter für Standardisierungstyp"
+msgstr "Invalid standardisation type"

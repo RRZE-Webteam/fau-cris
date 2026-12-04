@@ -58,7 +58,7 @@ class Organisation
 
     public function singleOrganisation($hide = '', $image_align = 'alignright')
     {
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -84,7 +84,7 @@ class Organisation
 
     public function customOrganisation($content = '', $image_align = 'alignright')
     {
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -105,7 +105,7 @@ class Organisation
 
     public function researchContacts($seed = false)
     {
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -154,7 +154,7 @@ class Organisation
     private function fetch_organisation(): array
     {
 
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         $orgaArray = array();
 
         try {
@@ -278,7 +278,7 @@ class CRIS_organisations extends Webservice
         if ($orgaID === null || $orgaID === "0") {
 	       return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation an.', $this->lang)
 	        );
         }
 
@@ -313,7 +313,10 @@ class CRIS_organisations extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

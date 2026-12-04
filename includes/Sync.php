@@ -349,7 +349,7 @@ class Sync
                 }
             }
         }
-        $p = new CRIS_projects;
+        $p = new CRIS_projects($this->page_lang);
         $p->disable_cache();
         $all_projects = $p->by_orga_id($this->orgNr);
         $orga_projects = array();

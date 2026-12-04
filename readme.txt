@@ -4,7 +4,7 @@ Tags: research, cris, fau, publications, projects
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 3.29.32
+Stable tag: 3.29.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,19 @@ From the public CRIS webservice at cris.fau.de. Responses are cached as
 transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
+
+= 3.29.33 =
+* The error messages the CRIS webservice classes produce are printed on the
+  page by the blocks, so they now follow the language of the block like every
+  other label; previously a German block showed them in English on sites whose
+  locale resolves to English, and an English block showed them in German
+* The "wrong parameter" messages for a bad publication, subtype, award,
+  project, patent, activity or standardisation type follow the block too
+* The "data is currently unavailable" notice was written in English in the
+  source, so a German block could never show it in German; it now uses the
+  same German wording as the empty-result notice and its existing translation
+* Added the three English translations these messages were missing and fixed
+  a stray double space in the research field CRIS ID message
 
 = 3.29.32 =
 * All 141 remaining labels of the project, publication, activity,

@@ -64,7 +64,7 @@ class Sustainability
      */
     public function singleSDG($hide = '', $hstart = 2)
     {
-        $ws = new CRIS_sdgs();
+        $ws = new CRIS_sdgs($this->sc_lang);
         try {
             $sdgArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -274,7 +274,7 @@ class CRIS_sdgs extends Webservice
         if ($sdgID === null || $sdgID === "0" || $sdgID === '') {
             return new \WP_Error(
                 'cris-sdgid-error',
-                __('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', $this->lang)
             );
         }
 
@@ -309,7 +309,10 @@ class CRIS_sdgs extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

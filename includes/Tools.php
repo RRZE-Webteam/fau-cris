@@ -272,7 +272,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Publikationen
      */
 
-    public static function publication_filter($year = '', $start = '', $end = '', $type = '', $subtype = '', $fau = '', $peerreviewed = '', $language = '', $curation = '')
+    public static function publication_filter($year = '', $start = '', $end = '', $type = '', $subtype = '', $fau = '', $peerreviewed = '', $language = '', $curation = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -307,7 +307,7 @@ public static function sortByKey(array &$array, string $key): void {
             if (empty($pubTyp) && empty($pubTypExclude)) {
                 return new \WP_Error(
                     'cris-publication-type',
-                    __('Falscher Parameter für Publikationstyp', 'fau-cris')
+                    self::label('Falscher Parameter für Publikationstyp', $sc_lang)
                 );
             }
             if (!empty($pubTyp)) {
@@ -328,7 +328,7 @@ public static function sortByKey(array &$array, string $key): void {
                 }
             }
             if (empty($pubSubTyp) && empty($pubSubTypExclude)) {
-                $output = '<p>' . __('Falscher Parameter für Publikationssubtyp', 'fau-cris') . '</p>';
+                $output = '<p>' . self::label('Falscher Parameter für Publikationssubtyp', $sc_lang) . '</p>';
                 return $output;
             }
             if (!empty($pubSubTyp)) {
@@ -369,7 +369,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Awards
      */
 
-    public static function award_filter($year = '', $start = '', $end = '', $type = ''): array|string|null
+    public static function award_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de'): array|string|null
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -392,7 +392,7 @@ public static function sortByKey(array &$array, string $key): void {
                 $awardTyp = (array) self::getType('awards', $type);
             }
             if (empty($awardTyp)) {
-                $output = '<p>' . __('Falscher Parameter für Auszeichnungstyp', 'fau-cris') . '</p>';
+                $output = '<p>' . self::label('Falscher Parameter für Auszeichnungstyp', $sc_lang) . '</p>';
                 return $output;
             }
             $filter['type of award__eq'] = $awardTyp;
@@ -407,7 +407,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Projekte
      */
 
-    public static function project_filter($year = '', $start = '', $end = '', $type = '', $status = '')
+    public static function project_filter($year = '', $start = '', $end = '', $type = '', $status = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -437,7 +437,7 @@ public static function sortByKey(array &$array, string $key): void {
             if (empty($projTyp)) {
                 return new \WP_Error(
                     'cris-project-type',
-                    __('Falscher Parameter für Projekttyp', 'fau-cris')
+                    self::label('Falscher Parameter für Projekttyp', $sc_lang)
                 );
             }
             $filter['project type__eq'] = $projTyp;
@@ -473,7 +473,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Patente
      */
 
-    public static function patent_filter($year = '', $start = '', $end = '', $type = '')
+    public static function patent_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -496,7 +496,7 @@ public static function sortByKey(array &$array, string $key): void {
                 $patTyp = (array) self::getType('patents', $type);
             }
             if (empty($patTyp)) {
-                return __('Falscher Parameter für Patenttyp', 'fau-cris');
+                return self::label('Falscher Parameter für Patenttyp', $sc_lang);
             }
             $filter['patenttype__eq'] = $patTyp;
         }
@@ -510,7 +510,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Aktivitäten
      */
 
-    public static function activity_filter($year = '', $start = '', $end = '', $type = '')
+    public static function activity_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -535,7 +535,7 @@ public static function sortByKey(array &$array, string $key): void {
             if (empty($activityTyp)) {
                 return new \WP_Error(
                     'invalid-activity-type',  // Unique error code
-               __('Falscher Parameter für Aktivitätstyp', 'fau-cris')  // Error message
+               self::label('Falscher Parameter für Aktivitätstyp', $sc_lang)  // Error message
            );
             }
             $filter['type of activity__eq'] = $activityTyp;
@@ -611,7 +611,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Standardisierungen
      */
 
-    public static function standardizations_filter($year = '', $start = '', $end = '', $type = ''): array|string|null
+    public static function standardizations_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de'): array|string|null
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -634,7 +634,7 @@ public static function sortByKey(array &$array, string $key): void {
                 $stanTyp = (array) self::getType('standardizations', $type);
             }
             if (empty($stanTyp)) {
-                return '<p>' . __('Falscher Parameter für Standardisierungstyp', 'fau-cris') . '</p>';
+                return '<p>' . self::label('Falscher Parameter für Standardisierungstyp', $sc_lang) . '</p>';
             }
             $filter['subtype__eq'] = $stanTyp;
         }
