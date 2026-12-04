@@ -57,6 +57,14 @@ transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
 
+= 3.29.35 =
+* `[cris show=sdg]` takes a `format` attribute for the people of a goal:
+  `format=card` shows everybody as a card, `format=list` shows everybody as a
+  plain list entry, and `format=mixed` groups the cards first and lists the
+  people without a person page below them
+* `format=mixed` is the default, so the cards and the plain names no longer
+  alternate in one grid
+
 = 3.29.34 =
 * A block with no `display_language` now takes the language of the page from
   the locale rrze-multilang recorded on the post, before falling back to the

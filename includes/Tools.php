@@ -832,8 +832,12 @@ public static function sortByKey(array &$array, string $key): void {
      * pages. FAUdir is preferred, FAU Person is used while a person has not been
      * migrated yet, and a plain CRIS link is the last resort. Both plugins may
      * be active at the same time, so neither is assumed to be present.
+     *
+     * $fallback = 'none' drops that last resort and returns an empty string, so
+     * a caller that lists the people without a person page separately can tell
+     * them apart without resolving the name a second time.
      */
-    public static function get_person_card($id, $firstname, $lastname, $cms, $nameorder = '', $faudir_format = 'compact', $faudir_hide = ''): string
+    public static function get_person_card($id, $firstname, $lastname, $cms, $nameorder = '', $faudir_format = 'compact', $faudir_hide = '', $fallback = 'link'): string
     {
         if ($cms == 'wp') {
             // The format is per source: FAU Person has no compact format, so
@@ -867,7 +871,68 @@ public static function sortByKey(array &$array, string $key): void {
             }
         }
 
+        if ($fallback === 'none') {
+            return '';
+        }
+
         return self::get_person_link($id, $firstname, $lastname, 'cris', $cms, '', array(), 0);
+    }
+
+    /*
+     * Name of a CRIS person for a plain list: linked to their local person page
+     * where the site has one, to their CRIS profile otherwise. The sources are
+     * asked in the same order as in get_person_card(), which renders the same
+     * people as cards. Every entry carries the same markup, so a list does not
+     * mix linked and unlinked names of different shapes.
+     */
+    public static function get_person_list_link($id, $firstname, $lastname, $cms, $nameorder = ''): string
+    {
+        if ($cms == 'wp') {
+            $sources = array(
+                'faudir' => self::faudir_post_type(),
+                'person' => 'person',
+            );
+
+            foreach ($sources as $shortcode => $post_type) {
+                if (!shortcode_exists($shortcode)) {
+                    continue;
+                }
+                $pid = self::person_exists($cms, $firstname, $lastname, array(), $nameorder, $post_type);
+                if (!$pid) {
+                    continue;
+                }
+                $permalink = get_permalink($pid);
+                if ($permalink) {
+                    return '<a href="' . esc_url($permalink) . '">' . esc_html(self::person_name($firstname, $lastname, $nameorder)) . '</a>';
+                }
+            }
+        }
+
+        return self::get_person_cris_link($id, $firstname, $lastname, $nameorder);
+    }
+
+    /*
+     * Name of a CRIS person linked to their public CRIS profile, without asking
+     * the site for a person page. Callers that have already established there is
+     * none, while resolving a card, use this directly rather than searching the
+     * same name a second time.
+     */
+    public static function get_person_cris_link($id, $firstname, $lastname, $nameorder = ''): string
+    {
+        $name = self::person_name($firstname, $lastname, $nameorder);
+
+        // Without a CRIS ID there is nothing to link to and the name is all the
+        // entry can show.
+        if (is_numeric($id) && strlen($id) > 2) {
+            return '<a href="' . esc_url(FAU_CRIS::cris_publicweb . 'persons/' . $id) . '" class="extern">' . esc_html($name) . '</a>';
+        }
+
+        return esc_html($name);
+    }
+
+    private static function person_name($firstname, $lastname, $nameorder = ''): string
+    {
+        return $nameorder == 'lastname-firstname' ? $lastname . ', ' . $firstname : $firstname . ' ' . $lastname;
     }
 
     /*
