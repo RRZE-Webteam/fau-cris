@@ -125,13 +125,34 @@ class Tools
 
     public static function getPageLanguage($postID): string
     {
+        // An editor's own declaration of the content language comes first. The
+        // FAU theme offers it for pages whose language deviates from the rest
+        // of the site, so it is the most deliberate signal there is.
         $page_lang_meta = get_post_meta($postID, 'fauval_langcode', true);
         if ($page_lang_meta != '') {
-            $page_lang = ($page_lang_meta == 'de') ? 'de' : 'en';
-        } else {
-            $page_lang = strpos(get_locale(), 'de') === 0 ? 'de' : 'en';
+            return ($page_lang_meta == 'de') ? 'de' : 'en';
         }
-        return $page_lang;
+
+        // Then the locale rrze-multilang recorded on the post when the page was
+        // translated. It describes the page rather than the request, so it
+        // still holds where the locale resolves a German page to English.
+        // Only the two languages the plugin has catalogues for count: anything
+        // else, such as the 'zxx' rrze-multilang writes on menu items, is no
+        // statement about the content and falls through to the locale.
+        $single_locale = get_post_meta($postID, '_rrze_multilang_single_locale', true);
+        if (is_string($single_locale)) {
+            if (strpos($single_locale, 'de') === 0) {
+                return 'de';
+            }
+            if (strpos($single_locale, 'en') === 0) {
+                return 'en';
+            }
+        }
+
+        // The locale of the request last: the FAU sites resolve it to English
+        // on German pages, which is the whole reason the page's own signals
+        // rank above it.
+        return strpos(get_locale(), 'de') === 0 ? 'de' : 'en';
     }
 
     /*

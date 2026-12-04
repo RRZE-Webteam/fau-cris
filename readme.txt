@@ -4,7 +4,7 @@ Tags: research, cris, fau, publications, projects
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 3.29.33
+Stable tag: 3.29.34
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,14 @@ From the public CRIS webservice at cris.fau.de. Responses are cached as
 transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
+
+= 3.29.34 =
+* A block with no `display_language` now takes the language of the page from
+  the locale rrze-multilang recorded on the post, before falling back to the
+  locale of the request; a translated German page whose locale resolves to
+  English used to render English labels although the post was tagged de_DE
+* The language declared in the FAU theme's own page field keeps precedence
+  over both, so pages that set it are unaffected
 
 = 3.29.33 =
 * The error messages the CRIS webservice classes produce are printed on the
