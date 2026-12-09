@@ -24,3 +24,19 @@ if (!file_exists(dirname(__DIR__) . '/vendor/autoload.php')) {
     exit(1);
 }
 require dirname(__DIR__) . '/vendor/autoload.php';
+
+// Minimal stand-in for WordPress's WP_Error: the renderers only ever check the
+// type of a fetch error and read its message, and WordPress is not loaded here.
+if (!class_exists('WP_Error')) {
+    class WP_Error
+    {
+        public function __construct(private string $code = '', private string $message = '')
+        {
+        }
+
+        public function get_error_message(): string
+        {
+            return $this->message;
+        }
+    }
+}

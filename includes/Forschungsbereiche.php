@@ -52,7 +52,7 @@ class Forschungsbereiche
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error= new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', $sc_lang)
             );
         }
         if (in_array($einheit, array("orga", "field","field_incl_proj"))) {
@@ -65,10 +65,10 @@ class Forschungsbereiche
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -82,7 +82,7 @@ class Forschungsbereiche
         $fieldsArray = $this->fetch_fields();
 
         if (!count($fieldsArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Forschungsbereiche gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Forschungsbereiche gefunden.', $this->sc_lang);
             return $output;
         }
         $firstItem = reset($fieldsArray);
@@ -115,14 +115,18 @@ class Forschungsbereiche
     public function singleField($param = array())
     {
         
-        $ws = new CRIS_fields();
+        $ws = new CRIS_fields($this->sc_lang);
         try {
             $fieldsArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-fields-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $fieldsArray = array();
         }
         if (!count($fieldsArray)) {
-            return;
+            return $this->langdiv_open . Tools::no_data_message($this->fetchError, 'Es wurden leider keine Forschungsbereiche gefunden.', $this->sc_lang) . $this->langdiv_close;
         }
 
         $output = $this->make_single($fieldsArray, $param);
@@ -136,16 +140,20 @@ class Forschungsbereiche
 
     public function customField($content = '', $param = array())
     {
-        $ws = new CRIS_fields();
+        $ws = new CRIS_fields($this->sc_lang);
 
         try {
             $fieldsArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-fields-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $fieldsArray = array();
         }
 
         if (!count($fieldsArray)) {
-            return;
+            return $this->langdiv_open . Tools::no_data_message($this->fetchError, 'Es wurden leider keine Forschungsbereiche gefunden.', $this->sc_lang) . $this->langdiv_close;
         }
 
         $output = $this->make_custom_single($fieldsArray, $content, $param);
@@ -200,7 +208,7 @@ class Forschungsbereiche
     private function fetch_fields($seed = false): array
     {
         $filter = Tools::field_filter();
-        $ws = new CRIS_fields();
+        $ws = new CRIS_fields($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -304,7 +312,7 @@ class Forschungsbereiche
                 $projects = $this->get_field_projects($id,$param);
 
                 if (!empty($projects) && (trim($projects) !== '')) {
-                    $singlefield .= "<h3>" . __('Projekte', 'fau-cris') . ": </h3>";
+                    $singlefield .= "<h3>" . Tools::label('Projekte', $this->sc_lang) . ": </h3>";
                     $singlefield .= $projects;
                 }
             }
@@ -322,7 +330,7 @@ class Forschungsbereiche
                             'lastname' => $nameparts[0],
                             'firstname' => $nameparts[1]);
                     }
-                    $singlefield .= "<h3>" . __('Kontaktpersonen', 'fau-cris') . ": </h3>";
+                    $singlefield .= "<h3>" . Tools::label('Kontaktpersonen', $this->sc_lang) . ": </h3>";
                     $singlefield .= "<ul>";
                     foreach ($contactsArray as $c_id => $contact) {
                         $singlefield .= "<li>";
@@ -337,7 +345,7 @@ class Forschungsbereiche
                 && !is_array($param['field'])) {
                 $persons = $this->get_field_persons($id,$param);
             if (!is_wp_error($persons) && isset($persons) && is_countable($persons) && count($persons) > 0 ){
-                    $singlefield .= "<h3>" . __('Beteiligte Wissenschaftler', 'fau-cris') . ": </h3>";
+                    $singlefield .= "<h3>" . Tools::label('Beteiligte Wissenschaftler', $this->sc_lang) . ": </h3>";
                     $singlefield .= "<ul>";
                     foreach ($persons ?? [] as $p_id => $person) {
                         $singlefield .= "<li>";
@@ -352,13 +360,13 @@ class Forschungsbereiche
                 && !is_array($param['field'])) {
                 $publications = $this->get_field_publications($param,$this->einheit);
                 if ($publications) {
-                    $singlefield .= "<h3>" . __('Publikationen', 'fau-cris') . ": </h3>";
+                    $singlefield .= "<h3>" . Tools::label('Publikationen', $this->sc_lang) . ": </h3>";
                     $singlefield .= $publications;
                 }
             }
             if (is_array($param['field'])) {
                 global $post;
-                $singlefield .= "<p></p><a href=\"" . Tools::get_item_url("researchAreas", $title, $field['ID'], $post->ID, $this->page_lang) . "\">" . __('Mehr Informationen', 'fau-cris') . " &#8594;</a></p>";
+                $singlefield .= "<p></p><a href=\"" . Tools::get_item_url("researchAreas", $title, $field['ID'], $post->ID, $this->sc_lang) . "\">" . Tools::label('Mehr Informationen', $this->sc_lang) . " &#8594;</a></p>";
             }
         }
         $singlefield .= "</div>";
@@ -497,7 +505,7 @@ class Forschungsbereiche
             }
             $title = htmlentities($title, ENT_QUOTES);
             global $post;
-            $title = "<a href=\"" . Tools::get_item_url("researchAreas", $title, $field['ID'], $post->ID, $this->page_lang) . "\">" . $title . "</a>";
+            $title = "<a href=\"" . Tools::get_item_url("researchAreas", $title, $field['ID'], $post->ID, $this->sc_lang) . "\">" . $title . "</a>";
 
             $fieldslist .= "<li>" . $title . "</li>";
         }
@@ -509,7 +517,7 @@ class Forschungsbereiche
 
     private function get_field_projects($field = null,$param=array())
     {
-        $liste = new Projekte('field', $field, $this->sc_lang);
+        $liste = new Projekte('field', $field, $this->page_lang, $this->sc_lang);
         if (isset($liste->error) && is_wp_error($liste->error)) {
             return $liste->error->get_error_message();
         } else {
@@ -519,7 +527,7 @@ class Forschungsbereiche
 
     private function get_field_persons($field = null,$param=array())
     {
-        $liste = new Projekte('field', $field, $this->sc_lang);
+        $liste = new Projekte('field', $field, $this->page_lang, $this->sc_lang);
         if (isset($liste->error) && is_wp_error($liste->error)) {
             return $liste->error->get_error_message();
         } else {
@@ -573,7 +581,7 @@ class CRIS_fields extends Webservice
         if ($orgaID === null || $orgaID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', $this->lang)
 	        );
         }
 
@@ -593,7 +601,7 @@ class CRIS_fields extends Webservice
         if ($persID === null || $persID === "0") {
 	        return new \WP_Error(
 		        'cris-personid-error',
-		        __('Bitte geben Sie die CRIS-ID  des Forschungsbereichs an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID des Forschungsbereichs an.', $this->lang)
 	        );
         }
 
@@ -613,7 +621,7 @@ class CRIS_fields extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-fieldid-error',
-                __('Bitte geben Sie eine gültige Forschungsfeld-ID an.', 'fau-cris')
+                Tools::label('Bitte geben Sie eine gültige Forschungsfeld-ID an.', $this->lang)
             );
         }
 
@@ -633,7 +641,7 @@ class CRIS_fields extends Webservice
         if ($projID === null || $projID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation oder des Forschungsbereichs an.', $this->lang)
 	        );
         }
 
@@ -668,7 +676,10 @@ class CRIS_fields extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

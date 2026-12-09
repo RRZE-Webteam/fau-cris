@@ -43,7 +43,7 @@ class Standardisierungen
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error= new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $sc_lang)
             );
         }
         
@@ -57,10 +57,10 @@ class Standardisierungen
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -70,16 +70,20 @@ class Standardisierungen
 
     public function singleStandardization($hide = array())
     {
-        $ws = new CRIS_standardizations();
+        $ws = new CRIS_standardizations($this->sc_lang);
 
         try {
             $standardizationArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-standardizations-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $standardizationArray = array();
         }
 
         if (!count($standardizationArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurde leider kein Eintrag gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurde leider kein Eintrag gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -97,7 +101,7 @@ class Standardisierungen
         }
         $standardizationArray = $this->fetch_standardizations($param['year'], $param['start'], $param['end'], $param['type']);
         if (!count($standardizationArray)) {
-            $output = '<p>' . __('Es wurden leider kein Eintrag gefunden.', 'fau-cris') . '</p>';
+            $output = Tools::no_data_message($this->fetchError, 'Es wurde leider kein Eintrag gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -137,7 +141,7 @@ class Standardisierungen
                     $subtitle = $key;
                     break;
                 case 'type':
-                    $subtitle = Tools::getTitle('standardizations', $key, $this->page_lang);
+                    $subtitle = Tools::getTitle('standardizations', $key, $this->sc_lang);
                     break;
                 default:
                     $subtitle = '';
@@ -207,7 +211,7 @@ class Standardisierungen
                 $title = $standardization['title'];
                 $title = htmlentities($title, ENT_QUOTES);
                 if ($title) {
-                    $standardizationList .= "<span class=\"standardization-title\"><a href=\"" . Tools::get_item_url("standards", $title, $standardization['ID'], $post->ID, $this->page_lang) . "\" title=\"" . __('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $title . "</a></span>";
+                    $standardizationList .= "<span class=\"standardization-title\"><a href=\"" . Tools::get_item_url("standards", $title, $standardization['ID'], $post->ID, $this->sc_lang) . "\" title=\"" . Tools::label('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', $this->sc_lang) . "\">" . $title . "</a></span>";
                 }
             }
             if (!in_array('number', (array)$hide)) {
@@ -348,16 +352,16 @@ class Standardisierungen
             }
             if (!in_array('details', $hide)) {
                 if (!in_array('documentNumber', (array)$hide) && !empty($standardization['document_number'])) {
-                    $standardizationList .= "<strong>" . __('Nummer des Dokuments', 'fau-cris') . ': </strong>' . $standardization['document_number'];
+                    $standardizationList .= "<strong>" . Tools::label('Nummer des Dokuments', $this->sc_lang) . ': </strong>' . $standardization['document_number'];
                 }
                 if (!in_array('url', (array)$hide) && !empty($standardization['uri'])) {
-                    $standardizationList .= "<br /><strong>" . __('URL', 'fau-cris') . ': </strong>' . $standardization['uri'];
+                    $standardizationList .= "<br /><strong>" . Tools::label('URL', $this->sc_lang) . ': </strong>' . $standardization['uri'];
                 }
                 if (!in_array('contributionTo', (array)$hide) && !empty($standardization['document_contribution'])) {
-                    $standardizationList .= "<br /><strong>" . __('Beitrag zum Dokument (Nummer)', 'fau-cris') . ': </strong>' . $standardization['document_contribution'];
+                    $standardizationList .= "<br /><strong>" . Tools::label('Beitrag zum Dokument (Nummer)', $this->sc_lang) . ': </strong>' . $standardization['document_contribution'];
                 }
                 if (!in_array('acceptedIn', (array)$hide) && !empty($standardization['document_final'])) {
-                    $standardizationList .= "<br /><strong>" . __('Übernahme in öffentliches Dokument (Nummer)', 'fau-cris') . ': </strong>' . $standardization['document_final'];
+                    $standardizationList .= "<br /><strong>" . Tools::label('Übernahme in öffentliches Dokument (Nummer)', $this->sc_lang) . ': </strong>' . $standardization['document_final'];
                 }
                 if (!in_array('authors', (array)$hide) && !empty($standardization['exportnames'])) {
                     $author = explode("|", $standardization['exportnames']);
@@ -375,24 +379,24 @@ class Standardisierungen
                         $authorList[] = Tools::get_person_link($v['id'], $v['firstname'], $v['lastname'], $this->cris_standardizations_link, $this->cms, $this->pathPersonenseiteUnivis, $this->univis, 0);
                     }
                     $authorHtml = implode(", ", $authorList);
-                    $standardizationList .= "<br /><strong>" . __('Autor/-innen', 'fau-cris') . ': </strong>' . $authorHtml;
+                    $standardizationList .= "<br /><strong>" . Tools::label('Autor/-innen', $this->sc_lang) . ': </strong>' . $authorHtml;
                 }
             }
             if (!in_array('committee', $hide)) {
-                $standardizationList .= '<h4>' . __('Gremium','fau-cris') . '</h4>';
+                $standardizationList .= '<h4>' . Tools::label('Gremium', $this->sc_lang) . '</h4>';
                 if (!in_array('organization', (array)$hide) && !empty($standardization['ws_organisation'])) {
-                    $standardizationList .= "<strong>" . __('Organisation', 'fau-cris') . ': </strong>' . $standardization['ws_organisation'];
+                    $standardizationList .= "<strong>" . Tools::label('Organisation', $this->sc_lang) . ': </strong>' . $standardization['ws_organisation'];
                 }
                 if (!in_array('group', (array)$hide) && !empty($standardization['group'])) {
-                    $standardizationList .= "<br /><strong>" . __('Arbeitsgruppe', 'fau-cris') . ': </strong>' . $standardization['group'];
+                    $standardizationList .= "<br /><strong>" . Tools::label('Arbeitsgruppe', $this->sc_lang) . ': </strong>' . $standardization['group'];
                 }
             }
             if (!in_array('meeting', $hide)) {
-                $standardizationList .= '<h4>' . __('Meeting','fau-cris') . '</h4>';
+                $standardizationList .= '<h4>' . Tools::label('Meeting', $this->sc_lang) . '</h4>';
                 if (!in_array('date', (array)$hide) && (!empty($standardization['venue_start']) || !empty($standardization['venue_end']))) {
                     $startDate = date_i18n(get_option('date_format'), strtotime($standardization['venue_start']));
                     $endDate = date_i18n(get_option('date_format'), strtotime($standardization['venue_end']));
-                    $standardizationList .= "<br /><strong>" . __('Datum', 'fau-cris') . ': </strong>';
+                    $standardizationList .= "<br /><strong>" . Tools::label('Datum', $this->sc_lang) . ': </strong>';
                     if (!empty($standardization['venue_start']) && !empty($standardization['venue_end'])) {
                         $standardizationList .= $startDate . ' &mdash; ' . $endDate;
                     } elseif (empty($standardization['venue_start']) xor empty($standardization['venue_end'])) {
@@ -402,10 +406,10 @@ class Standardisierungen
                     }
                 }
                 if (!in_array('host', (array)$hide) && !empty($standardization['host'])) {
-                    $standardizationList .= "<br /><strong>" . __('Veranstalter', 'fau-cris') . ': </strong>' . $standardization['host'];
+                    $standardizationList .= "<br /><strong>" . Tools::label('Veranstalter', $this->sc_lang) . ': </strong>' . $standardization['host'];
                 }
                 if (!in_array('venue', (array)$hide) && !empty($standardization['ws_location'])) {
-                    $standardizationList .= "<br /><strong>" . __('Ort', 'fau-cris') . ': </strong>' . $standardization['ws_location'];
+                    $standardizationList .= "<br /><strong>" . Tools::label('Ort', $this->sc_lang) . ': </strong>' . $standardization['ws_location'];
                 }
             }
 
@@ -423,8 +427,8 @@ class Standardisierungen
 
     private function fetch_standardizations($year = '', $start = '', $end = '', $type = ''): array
     {
-        $filter = Tools::standardizations_filter($year, $start, $end, $type, );
-        $ws = new CRIS_standardizations();
+        $filter = Tools::standardizations_filter($year, $start, $end, $type, $this->sc_lang);
+        $ws = new CRIS_standardizations($this->sc_lang);
         $standardizationArray = array();
 
         try {
@@ -453,7 +457,7 @@ class Standardisierungen
 
     public function field_standardizations($field, $param = array(), $return = 'list', $seed = false)
     {
-        $ws = new CRIS_standardizations();
+        $ws = new CRIS_standardizations($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
@@ -463,7 +467,7 @@ class Standardisierungen
         } catch (\Throwable $ex) {
             return new \WP_Error(
                 'cris-standardizations-error',
-                __('Es gab ein Problem beim Abrufen der Standardisierungen.', 'fau-cris'),
+                Tools::label('Es gab ein Problem beim Abrufen der Standardisierungen.', $this->sc_lang),
                 array('exception' => $ex->getMessage())
             );
         }
@@ -519,7 +523,7 @@ class Standardisierungen
                     $subtitle = $key;
                     break;
                 case 'type':
-                    $subtitle = Tools::getTitle('standardizations', $key, $this->page_lang);
+                    $subtitle = Tools::getTitle('standardizations', $key, $this->sc_lang);
                     break;
                 default:
                     $subtitle = '';
@@ -576,7 +580,7 @@ class CRIS_standardizations extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
             );
         }
 
@@ -596,7 +600,7 @@ class CRIS_standardizations extends Webservice
         if ($persID === null || $persID === "0") {
 	        return new \WP_Error(
 		        'cris-pers-id-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
 	        );
         }
 
@@ -616,7 +620,7 @@ class CRIS_standardizations extends Webservice
         if ($stanID === null || $stanID === "0") {
 	        return new \WP_Error(
 		        'cris-id-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $this->lang)
 	        );
         }
 
@@ -636,7 +640,7 @@ class CRIS_standardizations extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die FIELD-ID des Forschungsbereichs an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die FIELD-ID des Forschungsbereichs an.', $this->lang)
             );
         }
         if (!is_array($fieldID)) {
@@ -670,7 +674,10 @@ class CRIS_standardizations extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

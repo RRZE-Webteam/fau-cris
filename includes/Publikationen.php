@@ -72,10 +72,10 @@ class Publikationen
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
 
         if (in_array($einheit, array("person", "orga", "award", "awardnameid", "project", "field","field_incl_proj"))) {
@@ -87,7 +87,7 @@ class Publikationen
         if (!$this->id) {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->sc_lang)
             );
         }
 
@@ -124,7 +124,7 @@ class Publikationen
         $pubArray = $this->fetch_publications($year, $start, $end, $type, $subtype, $fau, $peerreviewed, $notable, $field='',$language,$fsp=false,$project='',$authorPositionArray);
 
         if (!count($pubArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Publikationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Publikationen gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -210,7 +210,7 @@ class Publikationen
         $pubArray = $this->fetch_publications($year, $start, $end, $type, $subtype, $fau, $peerreviewed, $notable, $field, $language, $fsp, $project,$authorPositionArray );
 
         if (!count($pubArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Publikationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Publikationen gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -264,7 +264,7 @@ class Publikationen
                 
                 if (in_array('subtotal', $publicationSumArray) ||
                 (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-                $suffix = ($number_of_pub_in_accordion == 1) ? __('Publikation','fau-cris') : __('Publikationen','fau-cris') ;
+                $suffix = ($number_of_pub_in_accordion == 1) ? Tools::label('Publikation', $this->sc_lang) : Tools::label('Publikationen', $this->sc_lang) ;
                 $subtotal_publication_html_in_accordion = ' (' . $number_of_pub_in_accordion . ' ' . $suffix . ')';
             }
 
@@ -298,7 +298,7 @@ class Publikationen
 
             // To show total number of publication
             if (in_array('total', $publicationSumArray) || (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-                $total_publication_html = '<h2>' . __('Publikationen','fau-cris') . '  '.'('. $total_number_publication_in_accordion .')'.'</h2>';
+                $total_publication_html = '<h2>' . Tools::label('Publikationen', $this->sc_lang) . '  '.'('. $total_number_publication_in_accordion .')'.'</h2>';
             }
 
         } else {
@@ -310,7 +310,7 @@ class Publikationen
 
                if (in_array('subtotal', $publicationSumArray) ||
                         (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-                                    $suffix = ($number_of_pub == 1) ? __('Publikation','fau-cris') : __('Publikationen','fau-cris');
+                                    $suffix = ($number_of_pub == 1) ? Tools::label('Publikation', $this->sc_lang) : Tools::label('Publikationen', $this->sc_lang);
                                     $subtotal_publication_html = ' (' . $number_of_pub . ' ' . $suffix . ')';
                                     
                 }
@@ -345,7 +345,7 @@ class Publikationen
             }
             // To show total number of publication
             if (in_array('total', $publicationSumArray) || (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-            $total_publication_html = '<h2>' . __('Publikationen','fau-cris') . '  '.'('. $total_number_publication .')'.'</h2>';            }
+            $total_publication_html = '<h2>' . Tools::label('Publikationen', $this->sc_lang) . '  '.'('. $total_number_publication .')'.'</h2>';            }
 
         }
         return $this->langdiv_open . $total_publication_html .$output . $this->langdiv_close;
@@ -400,7 +400,7 @@ class Publikationen
         
 
         if (!count($pubArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Publikationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Publikationen gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -446,7 +446,7 @@ class Publikationen
 
                if (in_array('subtotal', $publicationSumArray) ||
                     (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-                    $suffix = ($number_of_pub_in_accordion == 1) ? __('Publikation','fau-cris') : __('Publikationen','fau-cris') ;                    $subtotal_publication_html_in_accordion = ' (' . $number_of_pub_in_accordion . ' ' . $suffix . ')';
+                    $suffix = ($number_of_pub_in_accordion == 1) ? Tools::label('Publikation', $this->sc_lang) : Tools::label('Publikationen', $this->sc_lang) ;                    $subtotal_publication_html_in_accordion = ' (' . $number_of_pub_in_accordion . ' ' . $suffix . ')';
                 }
 
                 else{
@@ -503,7 +503,7 @@ class Publikationen
 
             // To show total number of publication
             if (in_array('total', $publicationSumArray) || (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-                $total_publication_html = '<h2>' . __('Publikationen','fau-cris') . '  '.'('. $total_number_publication_in_accordion .')'.'</h2>';
+                $total_publication_html = '<h2>' . Tools::label('Publikationen', $this->sc_lang) . '  '.'('. $total_number_publication_in_accordion .')'.'</h2>';
             }
 
         } else {
@@ -512,7 +512,7 @@ class Publikationen
                  $number_of_pub=count($publications);
                 if (in_array('subtotal', $publicationSumArray) ||
                 (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-                $suffix = ($number_of_pub == 1) ? __('Publikation','fau-cris') : __('Publikationen','fau-cris');
+                $suffix = ($number_of_pub == 1) ? Tools::label('Publikation', $this->sc_lang) : Tools::label('Publikationen', $this->sc_lang);
                 $subtotal_publication_html = ' (' . $number_of_pub . ' ' . $suffix . ')';
             }
 
@@ -582,7 +582,7 @@ class Publikationen
             }
              // To show total number of publication
             if (in_array('total', $publicationSumArray) || (in_array('total', $publicationSumArray) && in_array('subtotal', $publicationSumArray))) {
-                $total_publication_html = '<h2>' . __('Publikationen','fau-cris') . '  '.'('. $total_number_publication .')'.'</h2>';
+                $total_publication_html = '<h2>' . Tools::label('Publikationen', $this->sc_lang) . '  '.'('. $total_number_publication .')'.'</h2>';
             }
         }
         return $this->langdiv_open . $total_publication_html . $output . $this->langdiv_close;
@@ -610,16 +610,20 @@ class Publikationen
         $display = 'no-list',
         $listType='ol'
     ) {
-        $ws = new CRIS_publications();
+        $ws = new CRIS_publications($this->sc_lang);
 
         try {
             $pubArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-publications-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $pubArray = array();
         }
 
         if (!count($pubArray)) {
-            return;
+            return $this->langdiv_open . Tools::no_data_message($this->fetchError, 'Es wurden leider keine Publikationen gefunden.', $this->sc_lang) . $this->langdiv_close;
         }
 
         $display = (count($pubArray) < 2 ? 'no-list' : $display);
@@ -651,9 +655,9 @@ class Publikationen
     {
         $pubArray = [];
 
-        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language']);
+        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language'], sc_lang: $this->sc_lang);
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_publications();
+            $ws = new CRIS_publications($this->sc_lang);
             if (isset($this->id) && !empty($this->id)) {
                 $project_id=$this->id;
             }
@@ -709,12 +713,12 @@ class Publikationen
 
         $pubArray = [];
 
-        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language']);
+        $filter = Tools::publication_filter($param['publications_year'], $param['publications_start'], $param['publications_end'], $param['publications_type'], $param['publications_subtype'], $param['publications_fau'], $param['publications_peerreviewed'], $param['publications_language'], sc_lang: $this->sc_lang);
         if ($param['publications_notable'] == '1') {
-            $filter = Tools::publication_filter('', '', '', '', '', '', '', '', '1');
+            $filter = Tools::publication_filter('', '', '', '', '', '', '', '', '1', $this->sc_lang);
         }
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_publications();
+            $ws = new CRIS_publications($this->sc_lang);
             if ($seed) {
                 $ws->disable_cache();
             }
@@ -771,18 +775,22 @@ class Publikationen
 
     public function equiPub($equipment, $quotation = '', $seed = false, $publications_limit = '', $display_language = 'de')
     {
-        $ws = new CRIS_publications();
+        $ws = new CRIS_publications($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
         try {
             $pubArray = $ws->by_equipment($equipment);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-publications-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $pubArray = array();
         }
 
         if (!count($pubArray)) {
-            return;
+            return $this->langdiv_open . Tools::no_data_message($this->fetchError, 'Es wurden leider keine Publikationen gefunden.', $this->sc_lang) . $this->langdiv_close;
         }
 
         $firstItem = reset($pubArray);
@@ -837,9 +845,9 @@ class Publikationen
     {
         $pubArray = [];
 
-        $filter = Tools::publication_filter($year, $start, $end, $type, $subtype, $fau, $peerreviewed, $language);
+        $filter = Tools::publication_filter($year, $start, $end, $type, $subtype, $fau, $peerreviewed, $language, sc_lang: $this->sc_lang);
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_publications();
+            $ws = new CRIS_publications($this->sc_lang);
             if ($this->einheit === "orga") {
                 $pubArray = $ws->by_orga_id($this->id, $filter);
             }
@@ -1011,7 +1019,7 @@ class Publikationen
 
             if (!empty($publication['doi'])) {
 
-                $doilink=FAU_CRIS::doi . (array_key_exists('doi', $publication) ? wp_strip_all_tags($publication['doi']) : __('O.A.', 'fau-cris'));
+                $doilink=FAU_CRIS::doi . (array_key_exists('doi', $publication) ? wp_strip_all_tags($publication['doi']) : Tools::label('O.A.', $this->sc_lang));
             }
             else{
                 $doilink='';
@@ -1020,14 +1028,14 @@ class Publikationen
             $pubTitlePrioLinks=array (
                 'doi_link'=>$doilink,
                 'OAlink'=>(array_key_exists('openaccesslink', $publication) ? wp_strip_all_tags($publication['openaccesslink']) : ''),
-                'URI'=>(array_key_exists('cfuri', $publication) ? wp_strip_all_tags($publication['cfuri']) : __('O.A.', 'fau-cris')),
+                'URI'=>(array_key_exists('cfuri', $publication) ? wp_strip_all_tags($publication['cfuri']) : Tools::label('O.A.', $this->sc_lang)),
                 );
 
             $title = '';
             if (($publication['publication type'] == 'Translation' || $publication['subtype'] == 'Rezension') && $publication['originalauthors'] != '') {
                 $title = wp_strip_all_tags($publication['originalauthors']) . ': ';
             }
-            $title .= (array_key_exists('cftitle', $publication) ? wp_strip_all_tags($publication['cftitle']) : __('O.T.', 'fau-cris'));
+            $title .= (array_key_exists('cftitle', $publication) ? wp_strip_all_tags($publication['cftitle']) : Tools::label('O.T.', $this->sc_lang));
             global $post;
             $link=Tools::get_first_available_link($this->cris_pub_title_link_order,$pubTitlePrioLinks,$title,$id,$post->ID,$lang);
             $title_html = "<span class=\"title\" itemprop=\"name\"><strong>"
@@ -1043,34 +1051,34 @@ class Publikationen
                 'id' => $id,
                 'authors' => $authors_html,
                 'title' => $title_html,
-                'city' => (array_key_exists('cfcitytown', $publication) ? wp_strip_all_tags($publication['cfcitytown']) : __('O.O.', 'fau-cris')),
-                'publisher' => (array_key_exists('publisher', $publication) ? wp_strip_all_tags($publication['publisher']) : __('O.A.', 'fau-cris')),
-                'year' => (array_key_exists('publyear', $publication) ? wp_strip_all_tags($publication['publyear']) : __('O.J.', 'fau-cris')),
-                'pubType' => (array_key_exists('futurepublicationtype', $publication) && $publication['futurepublicationtype'] != '') ? wp_strip_all_tags($publication['futurepublicationtype']) : (array_key_exists('publication type', $publication) ? wp_strip_all_tags($publication['publication type']) : __('O.A.', 'fau-cris')),
+                'city' => (array_key_exists('cfcitytown', $publication) ? wp_strip_all_tags($publication['cfcitytown']) : Tools::label('O.O.', $this->sc_lang)),
+                'publisher' => (array_key_exists('publisher', $publication) ? wp_strip_all_tags($publication['publisher']) : Tools::label('O.A.', $this->sc_lang)),
+                'year' => (array_key_exists('publyear', $publication) ? wp_strip_all_tags($publication['publyear']) : Tools::label('O.J.', $this->sc_lang)),
+                'pubType' => (array_key_exists('futurepublicationtype', $publication) && $publication['futurepublicationtype'] != '') ? wp_strip_all_tags($publication['futurepublicationtype']) : (array_key_exists('publication type', $publication) ? wp_strip_all_tags($publication['publication type']) : Tools::label('O.A.', $this->sc_lang)),
                 'pubStatus' => (array_key_exists('publstatus', $publication) ? wp_strip_all_tags($publication['publstatus']) : ''),
                 'pagesTotal' => (array_key_exists('cftotalpages', $publication) ? wp_strip_all_tags($publication['cftotalpages']) : ''),
                 'pagesRange' => (array_key_exists('pagesrange', $publication) ? wp_strip_all_tags($publication['pagesrange']) : ''),
                 'lexiconColumn' => (array_key_exists('lexiconcolumn', $publication) ? wp_strip_all_tags($publication['lexiconcolumn']) : ''),
-                'volume' => (array_key_exists('cfvol', $publication) ? wp_strip_all_tags($publication['cfvol']) : __('O.A.', 'fau-cris')),
-                'series' => (array_key_exists('cfseries', $publication) ? wp_strip_all_tags($publication['cfseries']) : __('O.A.', 'fau-cris')),
+                'volume' => (array_key_exists('cfvol', $publication) ? wp_strip_all_tags($publication['cfvol']) : Tools::label('O.A.', $this->sc_lang)),
+                'series' => (array_key_exists('cfseries', $publication) ? wp_strip_all_tags($publication['cfseries']) : Tools::label('O.A.', $this->sc_lang)),
                 'seriesNumber' => !empty($publication['book volume']) ? wp_strip_all_tags($publication['book volume']) : '',
-                'ISBN' => (array_key_exists('cfisbn', $publication) ? wp_strip_all_tags($publication['cfisbn']) : __('O.A.', 'fau-cris')),
-                'ISSN' => (array_key_exists('cfissn', $publication) ? wp_strip_all_tags($publication['cfissn']) : __('O.A.', 'fau-cris')),
-                'DOI' => (array_key_exists('doi', $publication) ? wp_strip_all_tags($publication['doi']) : __('O.A.', 'fau-cris')),
+                'ISBN' => (array_key_exists('cfisbn', $publication) ? wp_strip_all_tags($publication['cfisbn']) : Tools::label('O.A.', $this->sc_lang)),
+                'ISSN' => (array_key_exists('cfissn', $publication) ? wp_strip_all_tags($publication['cfissn']) : Tools::label('O.A.', $this->sc_lang)),
+                'DOI' => (array_key_exists('doi', $publication) ? wp_strip_all_tags($publication['doi']) : Tools::label('O.A.', $this->sc_lang)),
                 'OA' => (array_key_exists('openaccess', $publication) ? wp_strip_all_tags($publication['openaccess']) : false),
                 'OAlink' => (array_key_exists('openaccesslink', $publication) ? wp_strip_all_tags($publication['openaccesslink']) : ''),
-                'URI' => (array_key_exists('cfuri', $publication) ? wp_strip_all_tags($publication['cfuri']) : __('O.A.', 'fau-cris')),
-                'editiors' => (array_key_exists('editor', $publication) ? wp_strip_all_tags($publication['editor']) : __('O.A.', 'fau-cris')),
-                'booktitle' => (array_key_exists('edited volumes', $publication) ? wp_strip_all_tags($publication['edited volumes']) : __('O.A.', 'fau-cris')), // Titel des Sammelbands
-                'journaltitle' => (array_key_exists('journalname', $publication) ? wp_strip_all_tags($publication['journalname']) : __('O.A.', 'fau-cris')),
+                'URI' => (array_key_exists('cfuri', $publication) ? wp_strip_all_tags($publication['cfuri']) : Tools::label('O.A.', $this->sc_lang)),
+                'editiors' => (array_key_exists('editor', $publication) ? wp_strip_all_tags($publication['editor']) : Tools::label('O.A.', $this->sc_lang)),
+                'booktitle' => (array_key_exists('edited volumes', $publication) ? wp_strip_all_tags($publication['edited volumes']) : Tools::label('O.A.', $this->sc_lang)), // Titel des Sammelbands
+                'journaltitle' => (array_key_exists('journalname', $publication) ? wp_strip_all_tags($publication['journalname']) : Tools::label('O.A.', $this->sc_lang)),
                 'eventtitle' => (array_key_exists('event title', $publication) ? wp_strip_all_tags($publication['event title']) : ''),
                 'eventlocation' => (array_key_exists('event location', $publication) ? wp_strip_all_tags($publication['event location']) : ''),
                 'eventstart_raw' => !empty($publication['event start date']) ? $publication['event start date'] : (!empty($publication['publyear']) ? $publication['publyear'] : '-----'),
                 'eventend_raw' => (!empty($publication['event end date']) ? $publication['event end date'] : ''),
                 'eventstart' => !empty($publication['event start date']) ? date_i18n(get_option('date_format'), strtotime(wp_strip_all_tags($publication['event start date']))) : '',
                 'eventend' => (!empty($publication['event end date']) ? date_i18n(get_option('date_format'), strtotime(wp_strip_all_tags($publication['event end date']))) : ''),
-                'origTitle' => (array_key_exists('originaltitel', $publication) ? wp_strip_all_tags($publication['originaltitel']) : __('O.A.', 'fau-cris')),
-                'language' => (array_key_exists('language', $publication) ? wp_strip_all_tags($publication['language']) : __('O.A.', 'fau-cris')),
+                'origTitle' => (array_key_exists('originaltitel', $publication) ? wp_strip_all_tags($publication['originaltitel']) : Tools::label('O.A.', $this->sc_lang)),
+                'language' => (array_key_exists('language', $publication) ? wp_strip_all_tags($publication['language']) : Tools::label('O.A.', $this->sc_lang)),
                 'bibtex_link' => '<a href="' . sprintf($this->bibtexlink, $id) . '">Download</a>',
                 'otherSubtype' => (array_key_exists('type other subtype', $publication) ? $publication['type other subtype'] : ''),
                 'thesisSubtype' => (array_key_exists('publication thesis subtype', $publication) ? $publication['publication thesis subtype'] : ''),
@@ -1148,7 +1156,7 @@ class Publikationen
                         $publist .= $pubDetails['seriesNumber'] != '' ? ", " . _x('Bd.', 'Abkürzung für "Band" bei Publikationen', 'fau-cris') . $pubDetails['seriesNumber'] : '';
                         $publist .= ")";
                     }
-                    $publist .= $pubDetails['pagesTotal'] != '' ? "<br /><span itemprop=\"numberOfPages\">" . $pubDetails['pagesTotal'] . "</span> " . __('Seiten', 'fau-cris') : '';
+                    $publist .= $pubDetails['pagesTotal'] != '' ? "<br /><span itemprop=\"numberOfPages\">" . $pubDetails['pagesTotal'] . "</span> " . Tools::label('Seiten', $this->sc_lang) : '';
                     $publist .= $pubDetails['ISBN'] != '' ? "<br /><span itemprop=\"isbn\">ISBN: " . $pubDetails['ISBN'] . "</span>" : '';
                     $publist .= $pubDetails['DOI'] != '' ? "<br />DOI: <a href='" . FAU_CRIS::doi . $pubDetails['DOI'] . "' target='blank' itemprop=\"sameAs\">" . $pubDetails['DOI'] . "</a>" : '';
                     $publist .= ($pubDetails['DOI'] == '' && $pubDetails['OA'] == 'Ja' && $pubDetails['OAlink'] != '') ? "<br />Open Access: <a href='" . $pubDetails['OAlink'] . "' target='blank' itemprop=\"sameAs\">" . $pubDetails['OAlink'] . "</a>" : '';
@@ -1166,7 +1174,7 @@ class Publikationen
                         $publist .= "<br />" . $pubDetails['title'];
                         if ($pubDetails['booktitle'] != '') {
                             $publist .= "<br /><span itemscope itemtype=\"http://schema.org/Book\">In: ";
-                            $publist .= $pubDetails['editiors'] != '' ? "<span itemprop=\"author\">" . $pubDetails['editiors'] . " (" . __('Hrsg.', 'fau-cris') . "): </span>" : '';
+                            $publist .= $pubDetails['editiors'] != '' ? "<span itemprop=\"author\">" . $pubDetails['editiors'] . " (" . Tools::label('Hrsg.', $this->sc_lang) . "): </span>" : '';
                             $publist .= "<span itemprop=\"name\"><strong>" . $pubDetails['booktitle'] . "</strong></span>";
                             $publist .= ($pubDetails['city'] != '' || $pubDetails['publisher'] != '') ? ", <span itemprop=\"publisher\" itemscope itemtype=\"http://schema.org/Organization\">" : '';
                             $publist .= $pubDetails['city'] != '' ? "<span class=\"city\" itemprop=\"address\" itemscope itemtype=\"http://schema.org/PostalAddress\">"
@@ -1238,7 +1246,7 @@ class Publikationen
                     }
                     if ($pubDetails['conferenceProceedingsTitle'] != '') {
                         $publist .= "<br /><span itemscope itemtype=\"http://schema.org/Book\">In: ";
-                        $publist .= $pubDetails['editiors'] != '' ? "<span itemprop=\"author\">" . $pubDetails['editiors'] . " (" . __('Hrsg.', 'fau-cris') . "): </span>" : '';
+                        $publist .= $pubDetails['editiors'] != '' ? "<span itemprop=\"author\">" . $pubDetails['editiors'] . " (" . Tools::label('Hrsg.', $this->sc_lang) . "): </span>" : '';
                         $publist .= "<span itemprop=\"name\" style=\"font-weight:bold;\">" . $pubDetails['conferenceProceedingsTitle'] . "</span>";
                         $publist .= ($pubDetails['city'] != '') ? ", <span itemprop=\"publisher\" itemscope itemtype=\"http://schema.org/Organization\">" : '';
                         $publist .= $pubDetails['city'] != '' ? "<span class=\"city\" itemprop=\"address\" itemscope itemtype=\"http://schema.org/PostalAddress\">"
@@ -1282,7 +1290,7 @@ class Publikationen
                         $publist .= ")";
                     }
 
-                    $publist .= $pubDetails['pagesTotal'] != '' ? "<br /><span itemprop=\"numberOfPages\">" . $pubDetails['pagesTotal'] . "</span> " . __('Seiten', 'fau-cris') : '';
+                    $publist .= $pubDetails['pagesTotal'] != '' ? "<br /><span itemprop=\"numberOfPages\">" . $pubDetails['pagesTotal'] . "</span> " . Tools::label('Seiten', $this->sc_lang) : '';
                     $publist .= $pubDetails['ISBN'] != '' ? "<br /><span itemprop=\"isbn\">ISBN: " . $pubDetails['ISBN'] . "</span>" : '';
                     $publist .= $pubDetails['DOI'] != '' ? "<br />DOI: <a href='" . FAU_CRIS::doi . $pubDetails['DOI'] . "' target='blank' itemprop=\"sameAs\">" . $pubDetails['DOI'] . "</a>" : '';
                     $publist .= ($pubDetails['DOI'] == '' && $pubDetails['OA'] == 'Ja' && $pubDetails['OAlink'] != '') ? "<br />Open Access: <a href='" . $pubDetails['OAlink'] . "' target='blank' itemprop=\"sameAs\">" . $pubDetails['OAlink'] . "</a>" : '';
@@ -1296,7 +1304,7 @@ class Publikationen
                     }
                     $publist .= $pubDetails['authors'] . ':';
                     $publist .= "<br />" . $pubDetails['title'];
-                    $publist .= " (" . ($pubDetails['thesisSubtype'] != '' ? Tools::getName('publications', 'Thesis', $lang, $pubDetails['thesisSubtype']) : __('Abschlussarbeit', 'fau-cris')) . ", <span itemprop=\"datePublished\">" . $pubDetails['year'] . "</span>)";
+                    $publist .= " (" . ($pubDetails['thesisSubtype'] != '' ? Tools::getName('publications', 'Thesis', $lang, $pubDetails['thesisSubtype']) : Tools::label('Abschlussarbeit', $this->sc_lang)) . ", <span itemprop=\"datePublished\">" . $pubDetails['year'] . "</span>)";
                     $publist .= $pubDetails['DOI'] != '' ? "<br />DOI: <a href='" . FAU_CRIS::doi . $pubDetails['DOI'] . "' target='blank' itemprop=\"sameAs\">" . $pubDetails['DOI'] . "</a>" : '';
                     $publist .= $pubDetails['URI'] != '' ? "<br />URL: <a href='" . $pubDetails['URI'] . "' target='blank' itemprop=\"url\">" . $pubDetails['URI'] . "</a>" : '';
                     break;
@@ -1322,7 +1330,7 @@ class Publikationen
                     $publist .= $pubDetails['year'] != '' ? "<span itemprop=\"datePublished\">" . $pubDetails['year'] . "</span>" : '';
                     $publist .= $pubDetails['series'] != '' ? "<br />" . $pubDetails['series'] : '';
                     $publist .= $pubDetails['seriesNumber'] != '' ? ", " . _x('Bd.', 'Abkürzung für "Band" bei Publikationen', 'fau-cris') . $pubDetails['seriesNumber'] : '';
-                    $publist .= $pubDetails['pagesTotal'] != '' ? "<br /><span itemprop=\"numberOfPages\">" . $pubDetails['pagesTotal'] . "</span> " . __('Seiten', 'fau-cris') : '';
+                    $publist .= $pubDetails['pagesTotal'] != '' ? "<br /><span itemprop=\"numberOfPages\">" . $pubDetails['pagesTotal'] . "</span> " . Tools::label('Seiten', $this->sc_lang) : '';
                     $publist .= $pubDetails['ISBN'] != '' ? "<br /><span itemprop=\"isbn\">ISBN: " . $pubDetails['ISBN'] . "</span>" : '';
                     $publist .= $pubDetails['ISSN'] != '' ? "<br /><span itemprop=\"issn\">ISSN: " . $pubDetails['ISSN'] . "</span>" : '';
                     $publist .= $pubDetails['DOI'] != '' ? "<br />DOI: <a href='" . FAU_CRIS::doi . $pubDetails['DOI'] . "' target='blank' itemprop=\"sameAs\">" . $pubDetails['DOI'] . "</a>" : '';
@@ -1426,14 +1434,14 @@ class Publikationen
             if (($publication['publication type'] == 'Translation' || $publication['subtype'] == 'Rezension') && $publication['originalauthors'] != '') {
                 $title = wp_strip_all_tags($publication['originalauthors']) . ': ';
             }
-            $title .= (array_key_exists('cftitle', $publication) ? wp_strip_all_tags($publication['cftitle']) : __('O.T.', 'fau-cris'));
+            $title .= (array_key_exists('cftitle', $publication) ? wp_strip_all_tags($publication['cftitle']) : Tools::label('O.T.', $this->sc_lang));
             global $post;
             $title_html = "<span class=\"title\" itemprop=\"name\"><strong>"
                 . "<a href=\"" . Tools::get_item_url("publications", $title, $id, $post->ID, $lang) . "\" title=\"Detailansicht in neuem Fenster &ouml;ffnen\">"
                 . $title
                 . "</a></strong></span>";
             //pubType
-            $pubTypeRaw = (array_key_exists('futurepublicationtype', $publication) && $publication['futurepublicationtype'] != '') ? wp_strip_all_tags($publication['futurepublicationtype']) : (array_key_exists('publication type', $publication) ? wp_strip_all_tags($publication['publication type']) : __('O.A.', 'fau-cris'));
+            $pubTypeRaw = (array_key_exists('futurepublicationtype', $publication) && $publication['futurepublicationtype'] != '') ? wp_strip_all_tags($publication['futurepublicationtype']) : (array_key_exists('publication type', $publication) ? wp_strip_all_tags($publication['publication type']) : Tools::label('O.A.', $this->sc_lang));
 
             $pubType = Tools::getName('publications', $pubTypeRaw, $lang);
             // make array
@@ -1443,32 +1451,32 @@ class Publikationen
                 '#author#' => $authors_html,
                 '#title#' => $title,
                 '#url#' => Tools::get_item_url("publications", $title, $id, $post->ID, $lang),
-                '#city#' => (array_key_exists('cfcitytown', $publication) ? wp_strip_all_tags($publication['cfcitytown']) : __('O.O.', 'fau-cris')),
-                '#publisher#' => (array_key_exists('publisher', $publication) ? wp_strip_all_tags($publication['publisher']) : __('O.A.', 'fau-cris')),
-                '#year#' => (array_key_exists('publyear', $publication) ? wp_strip_all_tags($publication['publyear']) : __('O.J.', 'fau-cris')),
+                '#city#' => (array_key_exists('cfcitytown', $publication) ? wp_strip_all_tags($publication['cfcitytown']) : Tools::label('O.O.', $this->sc_lang)),
+                '#publisher#' => (array_key_exists('publisher', $publication) ? wp_strip_all_tags($publication['publisher']) : Tools::label('O.A.', $this->sc_lang)),
+                '#year#' => (array_key_exists('publyear', $publication) ? wp_strip_all_tags($publication['publyear']) : Tools::label('O.J.', $this->sc_lang)),
                 '#pubType#' => $pubType,
                 '#pubStatus#' => (array_key_exists('publstatus', $publication) ? wp_strip_all_tags($publication['publstatus']) : ''),
                 '#pagesTotal#' => (array_key_exists('cftotalpages', $publication) ? wp_strip_all_tags($publication['cftotalpages']) : ''),
                 '#pagesRange#' => (array_key_exists('pagesrange', $publication) ? wp_strip_all_tags($publication['pagesrange']) : ''),
                 '#lexiconColumn#' => (array_key_exists('lexiconcolumn', $publication) ? wp_strip_all_tags($publication['lexiconcolumn']) : ''),
-                '#volume#' => (array_key_exists('cfvol', $publication) ? wp_strip_all_tags($publication['cfvol']) : __('O.A.', 'fau-cris')),
-                '#series#' => (array_key_exists('cfseries', $publication) ? wp_strip_all_tags($publication['cfseries']) : __('O.A.', 'fau-cris')),
+                '#volume#' => (array_key_exists('cfvol', $publication) ? wp_strip_all_tags($publication['cfvol']) : Tools::label('O.A.', $this->sc_lang)),
+                '#series#' => (array_key_exists('cfseries', $publication) ? wp_strip_all_tags($publication['cfseries']) : Tools::label('O.A.', $this->sc_lang)),
                 '#seriesNumber#' => !empty($publication['book volume']) ? wp_strip_all_tags($publication['book volume']) : '',
-                '#ISBN#' => (array_key_exists('cfisbn', $publication) ? wp_strip_all_tags($publication['cfisbn']) : __('O.A.', 'fau-cris')),
-                '#ISSN#' => (array_key_exists('cfissn', $publication) ? wp_strip_all_tags($publication['cfissn']) : __('O.A.', 'fau-cris')),
-                '#DOI#' => (array_key_exists('doi', $publication) ? wp_strip_all_tags($publication['doi']) : __('O.A.', 'fau-cris')),
-                '#URI#' => (array_key_exists('cfuri', $publication) ? wp_strip_all_tags($publication['cfuri']) : __('O.A.', 'fau-cris')),
-                '#editors#' => (array_key_exists('editor', $publication) ? wp_strip_all_tags($publication['editor']) : __('O.A.', 'fau-cris')),
-                '#bookTitle#' => (array_key_exists('edited volumes', $publication) ? wp_strip_all_tags($publication['edited volumes']) : __('O.A.', 'fau-cris')), // Titel des Sammelbands
-                '#journalTitle#' => (array_key_exists('journalname', $publication) ? wp_strip_all_tags($publication['journalname']) : __('O.A.', 'fau-cris')),
+                '#ISBN#' => (array_key_exists('cfisbn', $publication) ? wp_strip_all_tags($publication['cfisbn']) : Tools::label('O.A.', $this->sc_lang)),
+                '#ISSN#' => (array_key_exists('cfissn', $publication) ? wp_strip_all_tags($publication['cfissn']) : Tools::label('O.A.', $this->sc_lang)),
+                '#DOI#' => (array_key_exists('doi', $publication) ? wp_strip_all_tags($publication['doi']) : Tools::label('O.A.', $this->sc_lang)),
+                '#URI#' => (array_key_exists('cfuri', $publication) ? wp_strip_all_tags($publication['cfuri']) : Tools::label('O.A.', $this->sc_lang)),
+                '#editors#' => (array_key_exists('editor', $publication) ? wp_strip_all_tags($publication['editor']) : Tools::label('O.A.', $this->sc_lang)),
+                '#bookTitle#' => (array_key_exists('edited volumes', $publication) ? wp_strip_all_tags($publication['edited volumes']) : Tools::label('O.A.', $this->sc_lang)), // Titel des Sammelbands
+                '#journalTitle#' => (array_key_exists('journalname', $publication) ? wp_strip_all_tags($publication['journalname']) : Tools::label('O.A.', $this->sc_lang)),
                 '#eventTitle#' => (array_key_exists('event title', $publication) ? wp_strip_all_tags($publication['event title']) : ''),
                 '#eventLocation#' => (array_key_exists('event location', $publication) ? wp_strip_all_tags($publication['event location']) : ''),
                 '#eventstart_raw#' => !empty($publication['event start date']) ? $publication['event start date'] : (!empty($publication['publyear']) ? $publication['publyear'] : '-----'),
                 '#eventend_raw#' => (!empty($publication['event end date']) ? $publication['event end date'] : ''),
                 '#eventStart#' => !empty($publication['event start date']) ? date_i18n(get_option('date_format'), strtotime(wp_strip_all_tags($publication['event start date']))) : '',
                 '#eventEnd#' => (!empty($publication['event end date']) ? date_i18n(get_option('date_format'), strtotime(wp_strip_all_tags($publication['event end date']))) : ''),
-                '#originalTitle#' => (array_key_exists('originaltitel', $publication) ? wp_strip_all_tags($publication['originaltitel']) : __('O.A.', 'fau-cris')),
-                '#language#' => (array_key_exists('language', $publication) ? wp_strip_all_tags($publication['language']) : __('O.A.', 'fau-cris')),
+                '#originalTitle#' => (array_key_exists('originaltitel', $publication) ? wp_strip_all_tags($publication['originaltitel']) : Tools::label('O.A.', $this->sc_lang)),
+                '#language#' => (array_key_exists('language', $publication) ? wp_strip_all_tags($publication['language']) : Tools::label('O.A.', $this->sc_lang)),
                 '#bibtexLink#' => '<a href="' . sprintf($this->bibtexlink, $id) . '">Download</a>',
                 '#subtype#' => (array_key_exists('subtype', $publication) ? $publication['subtype'] : ''),
                 '#articleNumber#' => (array_key_exists('article number', $publication) ? $publication['article number'] : ''),
@@ -1526,7 +1534,7 @@ class Publikationen
     private function get_pub_projects($pub = null, $item = 'title')
     {
 
-        $liste = new Projekte();
+        $liste = new Projekte('', '', $this->page_lang, $this->sc_lang);
         if (is_wp_error($liste)) {
             return $liste->get_error_message();
         } else {
@@ -1575,7 +1583,7 @@ class CRIS_publications extends Webservice
         if ($orgaID === null || $orgaID === "0" || $orgaID === "") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1598,7 +1606,7 @@ class CRIS_publications extends Webservice
         if ($persID === null || $persID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1624,7 +1632,7 @@ class CRIS_publications extends Webservice
         if ($publID === null || $publID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1644,7 +1652,7 @@ class CRIS_publications extends Webservice
         if ($projID === null || $projID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1664,7 +1672,7 @@ class CRIS_publications extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1704,7 +1712,7 @@ class CRIS_publications extends Webservice
         if ($equiID === null || $equiID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1739,7 +1747,10 @@ class CRIS_publications extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

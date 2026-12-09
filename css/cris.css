@@ -199,6 +199,14 @@ div.cris-standardization {
     min-width: 0;
 }
 
+/* The people without a person page are listed below the cards rather than
+   interleaved with them, so the grid does not alternate cards and plain names.
+   The gap only applies where cards precede the list; a list on its own keeps
+   the spacing of the surrounding content. */
+.cris-sdg-persons-cards + .cris-sdg-persons-list {
+    margin-top: 1.5rem;
+}
+
 /* The person's UN SDG statement. Justified with hyphenation, which needs the
    lang attribute the markup carries, otherwise justification tears gaps into
    long German compounds. */

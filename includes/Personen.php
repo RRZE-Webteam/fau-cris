@@ -54,7 +54,7 @@ class Personen
         if ($id == '') {
             $this->error = new \WP_Error(
                 'cris-persid-error',
-                __('Bitte geben Sie die CRIS-ID der Person an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Person an.', $sc_lang)
             );
         }
 
@@ -76,7 +76,7 @@ class Personen
      */
     public function singlePerson($param = array())
     {
-        $ws = new CRIS_persons();
+        $ws = new CRIS_persons($this->sc_lang);
         try {
             $personArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -96,7 +96,7 @@ class Personen
             );
             $this->fetchError = new \WP_Error(
                 'cris-person-fetch-failed',
-                __('CRIS-Anfrage fehlgeschlagen.', 'fau-cris')
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
             );
             $personArray = array();
         }
@@ -110,7 +110,7 @@ class Personen
         }
 
         if (!count($personArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Informationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Informationen gefunden.', $this->sc_lang);
             return $this->langdiv_open . $output . $this->langdiv_close;
         }
 
@@ -157,7 +157,7 @@ class Personen
             }
 
             if (!in_array('projects', $hidden, true)) {
-                $output .= $this->make_projects($param, $hidden, $hSub);
+                $output .= $this->make_projects($param, $hidden, $hTitle, $hSub, trim($firstname . ' ' . $lastname));
             }
         }
 
@@ -198,7 +198,7 @@ class Personen
     {
         $lang = 'de';
         $text = $person['unsdgdescription'] ?? '';
-        if ($this->page_lang == 'en' && !empty($person['unsdgdescription_en'])) {
+        if ($this->sc_lang == 'en' && !empty($person['unsdgdescription_en'])) {
             $lang = 'en';
             $text = $person['unsdgdescription_en'];
         }
@@ -223,8 +223,8 @@ class Personen
         // the two back in reading order.
         $output .= "<details class=\"cris-person-sdgdescription-more\">";
         $output .= "<summary>"
-            . "<span class=\"cris-person-sdgdescription-more-label\">" . esc_html__('Weiterlesen', 'fau-cris') . "</span>"
-            . "<span class=\"cris-person-sdgdescription-less-label\">" . esc_html__('Weniger anzeigen', 'fau-cris') . "</span>"
+            . "<span class=\"cris-person-sdgdescription-more-label\">" . esc_html(Tools::label('Weiterlesen', $lang)) . "</span>"
+            . "<span class=\"cris-person-sdgdescription-less-label\">" . esc_html(Tools::label('Weniger anzeigen', $lang)) . "</span>"
             . "</summary>";
         $output .= "<div class=\"cris-person-sdgdescription-full\">" . $this->description_paragraphs($lines) . "</div>";
         $output .= "</details>";
@@ -287,13 +287,30 @@ class Personen
     }
 
     /*
+     * Lead-in sentence between the projects heading and the accordion. A
+     * heading followed straight by the next heading leaves the section without
+     * any description, so the sentence names the person whose projects follow.
+     */
+    public static function projects_intro($name, $lang = 'de'): string
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return '';
+        }
+
+        return '<p class="cris-person-projects-intro">'
+            . esc_html(sprintf(Tools::label('%s ist an den folgenden Projekten beteiligt.', $lang), $name))
+            . '</p>';
+    }
+
+    /*
      * The person's projects as an accordion, rendered by the projects component
      * so the markup stays identical to show=projects.
      */
-    private function make_projects($param, $hidden, $hSub): string
+    private function make_projects($param, $hidden, $hTitle, $hSub, $name): string
     {
-        $projekte = new Projekte('person', $this->id, $this->page_lang);
-        $ws = new CRIS_projects();
+        $projekte = new Projekte('person', $this->id, $this->page_lang, $this->sc_lang);
+        $ws = new CRIS_projects($this->sc_lang);
 
         $filter = null;
         try {
@@ -335,8 +352,9 @@ class Personen
         $projectHide = is_array($projectHide) ? $projectHide : array_map('trim', explode(',', (string) $projectHide));
 
         $output = "<div class=\"cris-person-projects\">";
-        $output .= "<h{$hSub} class=\"cris-person-projects-title\">" . esc_html__('Projekte', 'fau-cris') . "</h{$hSub}>";
-        $output .= $projekte->projectAccordion($projects, $projectHide, $sdgTags);
+        $output .= "<h{$hTitle} class=\"cris-person-projects-title\">" . esc_html(Tools::label('Projekte', $this->sc_lang)) . "</h{$hTitle}>";
+        $output .= self::projects_intro($name, $this->sc_lang);
+        $output .= $projekte->projectAccordion($projects, $projectHide, $sdgTags, $hSub);
         $output .= "</div>";
 
         return $output;
@@ -393,14 +411,14 @@ class Personen
                 if ($code === '') {
                     continue;
                 }
-                $name = ($this->page_lang == 'en' && !empty($sdg->attributes['name_en']))
+                $name = ($this->sc_lang == 'en' && !empty($sdg->attributes['name_en']))
                     ? $sdg->attributes['name_en']
                     : ($sdg->attributes['name'] ?? '');
 
                 $tags[$projectID][] = array(
                     'code' => $code,
                     'name' => $name,
-                    'url' => Tools::get_sdg_url($code, $this->page_lang)
+                    'url' => Tools::get_sdg_url($code, $this->sc_lang)
                 );
             }
         }
@@ -419,7 +437,7 @@ class CRIS_persons extends Webservice
         if ($persID === null || $persID === "0" || $persID === '') {
             return new \WP_Error(
                 'cris-persid-error',
-                __('Bitte geben Sie die CRIS-ID der Person an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Person an.', $this->lang)
             );
         }
 
@@ -454,7 +472,10 @@ class CRIS_persons extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

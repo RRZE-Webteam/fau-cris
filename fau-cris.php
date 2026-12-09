@@ -21,7 +21,7 @@ use RRZE\Cris\Sync;
 /**
  * Plugin Name: FAU CRIS
  * Description: Anzeige von Daten aus dem FAU-Forschungsportal CRIS in WP-Seiten
- * Version: 3.29.28
+ * Version: 3.29.37
  * Author: RRZE-Webteam
  * Author URI: http://blogs.fau.de/webworking/
  * Text Domain: fau-cris
@@ -83,7 +83,7 @@ class FAU_CRIS
     /**
      * Get Started
      */
-    const version = '3.29.28';
+    const version = '3.29.37';
     const option_name = '_fau_cris';
     const version_option_name = '_fau_cris_version';
     const textdomain = 'fau-cris';
@@ -1043,7 +1043,7 @@ public static function options_fau_cris(): void
             if (isset($liste->error) && is_wp_error($liste->error)) {
                 return $liste->error->get_error_message();
             }
-            return $liste->singleSDG($parameter['hide'], $parameter['hstart']);
+            return $liste->singleSDG($parameter['hide'], $parameter['hstart'], $parameter['format']);
         } elseif (isset($parameter['show']) && $parameter['show'] == 'person') {
             // Single person with their projects. Uses persid rather than the
             // resolved entity_id, which falls back to the configured org number

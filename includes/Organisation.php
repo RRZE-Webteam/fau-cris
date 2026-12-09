@@ -39,7 +39,7 @@ class Organisation
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation an.', $sc_lang)
             );
         }
 
@@ -47,10 +47,10 @@ class Organisation
         $this->einheit = "orga";
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -58,15 +58,19 @@ class Organisation
 
     public function singleOrganisation($hide = '', $image_align = 'alignright')
     {
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-organisation-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $orgaArray = array();
         }
 
         if (!count($orgaArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Informationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Informationen gefunden.', $this->sc_lang);
             return $output;
         }
         $output = $this->make_single($orgaArray, $hide, $image_align);
@@ -80,15 +84,19 @@ class Organisation
 
     public function customOrganisation($content = '', $image_align = 'alignright')
     {
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-organisation-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $orgaArray = array();
         }
 
         if (!count($orgaArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Projekte gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
             return $output;
         }
         $output = $this->make_custom_single($orgaArray, $content, $image_align);
@@ -97,17 +105,21 @@ class Organisation
 
     public function researchContacts($seed = false)
     {
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
         try {
             $orgaArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-organisation-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $orgaArray = array();
         }
         if (!count($orgaArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Informationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Informationen gefunden.', $this->sc_lang);
             return $output;
         }
         $research_contacts = array();
@@ -142,7 +154,7 @@ class Organisation
     private function fetch_organisation(): array
     {
 
-        $ws = new CRIS_organisations();
+        $ws = new CRIS_organisations($this->sc_lang);
         $orgaArray = array();
 
         try {
@@ -191,7 +203,7 @@ class Organisation
                 $output .= "</div>";
             }
             if (!empty($organisation['research_desc']) || !empty($organisation['research_desc_en'])) {
-                $research = ($this->page_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
+                $research = ($this->sc_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
                 $output .= "<p class=\"cris-research\">" . $research . "</p>";
             }
         }
@@ -229,7 +241,7 @@ class Organisation
             $details['#image#'] = $details['#image1#'];
             $details['#description#'] = '';
             if (!empty($organisation['research_desc']) || !empty($organisation['research_desc_en'])) {
-                $research = ($this->page_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
+                $research = ($this->sc_lang == 'en' && !empty($organisation['research_desc_en'])) ? $organisation['research_desc_en'] : $organisation['research_desc'];
                 $details['#description#'] .= "<p class=\"cris-research\">" . $research . "</p>";
             }
             $output .= strtr($custom_text, $details);
@@ -266,7 +278,7 @@ class CRIS_organisations extends Webservice
         if ($orgaID === null || $orgaID === "0") {
 	       return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation an.', $this->lang)
 	        );
         }
 
@@ -301,7 +313,10 @@ class CRIS_organisations extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

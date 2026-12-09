@@ -687,6 +687,26 @@ msgstr ""
 msgid "Bitte geben Sie eine gültige Forschungsfeld-ID an."
 msgstr ""
 
+#: includes/Sustainability.php
+msgid "Dieses Nachhaltigkeitsziel im Detail:"
+msgstr ""
+
+#: includes/Sustainability.php
+msgid "Beteiligte Forschende"
+msgstr ""
+
+#: includes/Sustainability.php
+msgid "Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an."
+msgstr ""
+
+#: includes/Personen.php
+msgid "Bitte geben Sie die CRIS-ID der Person an."
+msgstr ""
+
+#: includes/Personen.php includes/Sustainability.php
+msgid "CRIS-Anfrage fehlgeschlagen."
+msgstr ""
+
 #: includes/Organisation.php:42
 #: includes/Organisation.php:269
 msgid "Bitte geben Sie die CRIS-ID der Organisation an."
@@ -866,10 +886,6 @@ msgstr ""
 
 #: includes/Standardisierungen.php:82
 msgid "Es wurde leider kein Eintrag gefunden."
-msgstr ""
-
-#: includes/Standardisierungen.php:100
-msgid "Es wurden leider kein Eintrag gefunden."
 msgstr ""
 
 #: includes/Standardisierungen.php:351
@@ -1073,8 +1089,8 @@ msgstr ""
 msgid "Empty XML payload."
 msgstr ""
 
-#: includes/Sustainability.php
-msgid "Beitragende Wissenschaftler/-innen"
+#: includes/Personen.php
+msgid "%s ist an den folgenden Projekten beteiligt."
 msgstr ""
 
 #: includes/Personen.php
@@ -1083,4 +1099,12 @@ msgstr ""
 
 #: includes/Personen.php
 msgid "Weniger anzeigen"
+msgstr ""
+
+#: includes/Forschungsbereiche.php
+msgid "Bitte geben Sie die CRIS-ID des Forschungsbereichs an."
+msgstr ""
+
+#: includes/Projekte.php
+msgid "Kurzbeschreibung"
 msgstr ""

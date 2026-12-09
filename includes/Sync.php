@@ -133,7 +133,7 @@ class Sync
             }
         }
 
-        $orga = new Organisation();
+        $orga = new Organisation('orga', '', $this->page_lang, $this->page_lang);
         $research_contacts = $orga->researchContacts(true);
         if (is_string($research_contacts)) {
             $research_contacts = [];
@@ -232,7 +232,7 @@ class Sync
          *  Seiten Forschungsbereiche und -projekte vorbereiten
          */
         // FoBe und Projekte
-        $_f = new Forschungsbereiche();
+        $_f = new Forschungsbereiche('', '', $this->page_lang, $this->page_lang);
         $fields = array();
         $fields = $_f->fieldsArray(true);
         if (!$fields || !is_array($fields)) {
@@ -243,8 +243,8 @@ class Sync
         }
         if ($fields) {
             foreach ($fields as $field) {
-                $_p = new Projekte();
-                if (is_wp_error($_p)) {
+                $_p = new Projekte('field', $field->ID, $this->page_lang, $this->page_lang);
+                if (isset($_p->error) && is_wp_error($_p->error)) {
                     continue;
                 }
                 $projects = $_p->fieldProj($field->ID, [], 'array', true);
@@ -349,7 +349,7 @@ class Sync
                 }
             }
         }
-        $p = new CRIS_projects;
+        $p = new CRIS_projects($this->page_lang);
         $p->disable_cache();
         $all_projects = $p->by_orga_id($this->orgNr);
         $orga_projects = array();
@@ -532,7 +532,7 @@ class Sync
         }
     }
 
-    private function cris_make_page($cris_id, $title, $content, $contact = array(), $position, $parent_pid, $parent_mid, $parent_mpid, $portal = 1, $template = 'page.php'): array
+    private function cris_make_page($cris_id, $title, $content, $contact, $position, $parent_pid, $parent_mid, $parent_mpid, $portal = 1, $template = 'page.php'): array
     {
         $pages = get_pages(array('child_of' => $parent_pid, 'post_status' => 'publish'));
         $pages_array = array();

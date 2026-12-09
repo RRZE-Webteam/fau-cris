@@ -53,7 +53,7 @@ class Aktivitaeten
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder Forschungsaktivität an.', $sc_lang)
             );
         }
         if (in_array($einheit, array("person", "orga", "activity"))) {
@@ -66,10 +66,10 @@ class Aktivitaeten
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -97,7 +97,7 @@ class Aktivitaeten
             return $output;
        }
        elseif(!count($activityArray)){
-           $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+           $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
               return $output;
        }
         $order = "sortdate";
@@ -109,7 +109,7 @@ class Aktivitaeten
             $activityList = $res[$order];
         }
 
-        $output = $this->langdiv_open . $this->make_list($activityList, $showname, $showyear, $showactivityname, $showtype) . $this->langdiv_close;
+        $output = $this->make_list($activityList, $showname, $showyear, $showactivityname, $showtype);
 
         return $this->langdiv_open . $output . $this->langdiv_close;
     }
@@ -139,7 +139,7 @@ class Aktivitaeten
             return $output;
        }
        elseif(!count($activityArray)){
-           $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+           $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
               return $output;
        }
 
@@ -170,7 +170,7 @@ class Aktivitaeten
             foreach ($activityList as $array_year => $activities) {
                 if (empty($year)) {
                     $output .= '<h3 class="clearfix clear">';
-                    $output .= !empty($array_year) ? $array_year : __('Ohne Jahr', 'fau-cris');
+                    $output .= !empty($array_year) ? $array_year : Tools::label('Ohne Jahr', $this->sc_lang);
                     $output .= '</h3>';
                 }
                 $output .= $this->make_list($activities, $showname, $showyear, $showactivityname, $showtype);
@@ -205,7 +205,7 @@ class Aktivitaeten
             return $output;
        }
        elseif(!count($activityArray)){
-           $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+           $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
               return $output;
        }
 
@@ -268,20 +268,24 @@ class Aktivitaeten
         $showname = 1;
         $showyear = 0;
         $showactivityname = 1;
-        $ws = new CRIS_activities();
+        $ws = new CRIS_activities($this->sc_lang);
 
         try {
             $activityArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-activities-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $activityArray = array();
         }
 
         if (!count($activityArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Aktivitäten gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Aktivitäten gefunden.', $this->sc_lang);
             return $output;
         }
 
-        $output = $this->langdiv_open . $this->make_list($activityArray, $showname, $showyear, $showactivityname) . $this->langdiv_close;
+        $output = $this->make_list($activityArray, $showname, $showyear, $showactivityname);
 
         return $this->langdiv_open . $output . $this->langdiv_close;
     }
@@ -295,12 +299,12 @@ class Aktivitaeten
      */
 
     private function fetch_activities($year = '', $start = '', $end = '', $type = ''){
-        $filter = Tools::activity_filter($year, $start, $end, $type);
+        $filter = Tools::activity_filter($year, $start, $end, $type, $this->sc_lang);
         if (is_wp_error($filter)) {
             return $filter;
        }
 
-        $ws = new CRIS_activities();
+        $ws = new CRIS_activities($this->sc_lang);
         $activityArray = array();
 
         try {
@@ -330,6 +334,16 @@ class Aktivitaeten
     /*
      * Ausgabe der Patents
      */
+
+    /*
+     * A line break for a segment that needs a line of its own, unless the
+     * output already ends with one. The date, event, journal and location
+     * segments share a line, and only the location closes it.
+     */
+    private static function line_break(string $list): string
+    {
+        return str_ends_with($list, '<br />') ? '' : '<br />';
+    }
 
     private function make_list($activities, $name = 1, $year = 1, $activityname = 1, $showtype = 1): string
     {
@@ -371,7 +385,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['mandate start'];
                     $activity_enddate = $activity['mandate end'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['mirror_orga'];
                     $activity_description_function=$activity["description function"];
@@ -384,7 +398,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['city'];
                     $activity_description_function=$activity["description function"];
@@ -397,7 +411,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -410,7 +424,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -423,7 +437,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -436,7 +450,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['mirror_eorg'];
                     $activity_description_function=$activity["description function"];
@@ -449,7 +463,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['mandate start'];
                     $activity_enddate = $activity['mandate end'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = '';
                     $activity_description_function=$activity["description function"];
@@ -503,7 +517,7 @@ class Aktivitaeten
                     $activity_eventname = '';
                     $activity_startdate = $activity['start date'];
                     $activity_enddate = $activity['end date'];
-                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate);
+                    $activity_date = Tools::make_date($activity_startdate, $activity_enddate, $this->sc_lang);
                     $activity_url = $activity['url'];
                     $activity_location = $activity['mirror_eorg'];
                     $activity_description_function=$activity["description function"];
@@ -520,7 +534,7 @@ class Aktivitaeten
             }
             if (!empty($activity_name)) {
                 global $post;
-                $activitylist .= " <strong><a href=\"" . Tools::get_item_url("activities", $activity_name, $activity_id, $post->ID, $this->page_lang) . "\" target=\"blank\" title=\"" . __('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_name . "</a></strong>";
+                $activitylist .= " <strong><a href=\"" . Tools::get_item_url("activities", $activity_name, $activity_id, $post->ID, $this->sc_lang) . "\" target=\"blank\" title=\"" . Tools::label('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', $this->sc_lang) . "\">" . $activity_name . "</a></strong>";
             }
             if (!empty($activity_detail)) {
                 $activitylist .= " (" . $activity_detail . ")";
@@ -532,22 +546,22 @@ class Aktivitaeten
                 $activitylist .= '<br />' . $activity_date;
             }
             if (!empty($activity_eventname)) {
-                $activitylist .= ", " . __('Veranstaltung', 'fau-cris') . ": " . $activity_eventname;
+                $activitylist .= ", " . Tools::label('Veranstaltung', $this->sc_lang) . ": " . $activity_eventname;
             }
             if (!empty($activity_nameofshow)) {
-                $activitylist .= ", " . __('In', 'fau-cris') . ": \"" . $activity_nameofshow . "\"";
+                $activitylist .= ", " . Tools::label('In', $this->sc_lang) . ": \"" . $activity_nameofshow . "\"";
             }
             if (!empty($activity_location)) {
                 $activitylist .= ", " . $activity_location ."<br />";
             }
             if (!empty($activity_url)) {
-                $activitylist .= "URL: <a href=\"" . $activity_url . "\" target=\"blank\" title=\"" . __('Link in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $activity_url . "</a>" .'<br />';
+                $activitylist .= self::line_break($activitylist) . "URL: <a href=\"" . $activity_url . "\" target=\"blank\" title=\"" . Tools::label('Link in neuem Fenster &ouml;ffnen', $this->sc_lang) . "\">" . $activity_url . "</a>" .'<br />';
             }
             if (!empty($activity_description_function)) {
-               $activitylist .=  __('Funktion', 'fau-cris') . ": " . $activity_description_function . '<br />';
+               $activitylist .= self::line_break($activitylist) . Tools::label('Funktion', $this->sc_lang) . ": " . $activity_description_function . '<br />';
             }
              if (!empty($activity_additionalinfo)) {
-               $activitylist .= __('Weitere Angaben', 'fau-cris') . ": " . $activity_additionalinfo . '<br />' ;
+               $activitylist .= self::line_break($activitylist) . Tools::label('Weitere Angaben', $this->sc_lang) . ": " . $activity_additionalinfo . '<br />' ;
             }
 
             if ($this->einheit != "activity") {
@@ -576,7 +590,7 @@ class CRIS_activities extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return  new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -596,7 +610,7 @@ class CRIS_activities extends Webservice
         if ($persID === null || $persID === "0") {
             return  new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -616,7 +630,7 @@ class CRIS_activities extends Webservice
         if ($awarID === null || $awarID === "0") {
             return  new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -654,7 +668,10 @@ class CRIS_activities extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

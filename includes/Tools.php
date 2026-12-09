@@ -125,13 +125,61 @@ class Tools
 
     public static function getPageLanguage($postID): string
     {
+        // An editor's own declaration of the content language comes first. The
+        // FAU theme offers it for pages whose language deviates from the rest
+        // of the site, so it is the most deliberate signal there is.
         $page_lang_meta = get_post_meta($postID, 'fauval_langcode', true);
         if ($page_lang_meta != '') {
-            $page_lang = ($page_lang_meta == 'de') ? 'de' : 'en';
-        } else {
-            $page_lang = strpos(get_locale(), 'de') === 0 ? 'de' : 'en';
+            return ($page_lang_meta == 'de') ? 'de' : 'en';
         }
-        return $page_lang;
+
+        // Then the locale rrze-multilang recorded on the post when the page was
+        // translated. It describes the page rather than the request, so it
+        // still holds where the locale resolves a German page to English.
+        // Only the two languages the plugin has catalogues for count: anything
+        // else, such as the 'zxx' rrze-multilang writes on menu items, is no
+        // statement about the content and falls through to the locale.
+        $single_locale = get_post_meta($postID, '_rrze_multilang_single_locale', true);
+        if (is_string($single_locale)) {
+            if (strpos($single_locale, 'de') === 0) {
+                return 'de';
+            }
+            if (strpos($single_locale, 'en') === 0) {
+                return 'en';
+            }
+        }
+
+        // The locale of the request last: the FAU sites resolve it to English
+        // on German pages, which is the whole reason the page's own signals
+        // rank above it.
+        return strpos(get_locale(), 'de') === 0 ? 'de' : 'en';
+    }
+
+    /*
+     * Label of CRIS output in the language of the block. On its own, __() goes
+     * by the WordPress locale, which the FAU sites resolve to English while the
+     * page itself stays German, so a German block came out with English labels.
+     * The source strings are German, which is why a German block needs no
+     * catalogue at all and an English one is translated against en_US.
+     *
+     * The string is passed in as a variable and so stays invisible to gettext
+     * extraction: new labels have to be entered in languages/fau-cris.pot and
+     * the two .po files by hand.
+     */
+    public static function label(string $text, string $lang = 'de'): string
+    {
+        if ($lang != 'en') {
+            return $text;
+        }
+        // en_US and not en_GB: switch_to_locale() refuses a locale whose
+        // language pack is not installed, and only en_US is always accepted.
+        // The plugin ships the same translations for both.
+        $switched = switch_to_locale('en_US');
+        $label = __($text, 'fau-cris');
+        if ($switched) {
+            restore_previous_locale();
+        }
+        return $label;
     }
 
     public static function XML2obj($url)
@@ -143,19 +191,22 @@ class Tools
     /**
      * Return the appropriate "no data" paragraph for a renderer's empty-result
      * branch: the friendly "CRIS unavailable" notice when a fetch error is
-     * present, the entity-specific "nothing found" message otherwise.
+     * present, the entity-specific "nothing found" message otherwise. Both are
+     * part of the CRIS output and so are written in the language of the block,
+     * which is why $emptyMessage arrives as the untranslated German source
+     * string and is put through label() here.
      */
-    public static function no_data_message(?\WP_Error $fetchError, string $emptyMessage): string
+    public static function no_data_message(?\WP_Error $fetchError, string $emptyMessage, string $lang = 'de'): string
     {
         if ($fetchError instanceof \WP_Error) {
             return '<p class="cris-error">'
-                . esc_html__(
+                . esc_html(self::label(
                     'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
-                    'fau-cris'
-                )
+                    $lang
+                ))
                 . '</p>';
         }
-        return '<p>' . $emptyMessage . '</p>';
+        return '<p>' . self::label($emptyMessage, $lang) . '</p>';
     }
 
     public static function sort_key(&$sort_array, $keys_array)
@@ -242,7 +293,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Publikationen
      */
 
-    public static function publication_filter($year = '', $start = '', $end = '', $type = '', $subtype = '', $fau = '', $peerreviewed = '', $language = '', $curation = '')
+    public static function publication_filter($year = '', $start = '', $end = '', $type = '', $subtype = '', $fau = '', $peerreviewed = '', $language = '', $curation = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -277,7 +328,7 @@ public static function sortByKey(array &$array, string $key): void {
             if (empty($pubTyp) && empty($pubTypExclude)) {
                 return new \WP_Error(
                     'cris-publication-type',
-                    __('Falscher Parameter für Publikationstyp', 'fau-cris')
+                    self::label('Falscher Parameter für Publikationstyp', $sc_lang)
                 );
             }
             if (!empty($pubTyp)) {
@@ -298,7 +349,7 @@ public static function sortByKey(array &$array, string $key): void {
                 }
             }
             if (empty($pubSubTyp) && empty($pubSubTypExclude)) {
-                $output = '<p>' . __('Falscher Parameter für Publikationssubtyp', 'fau-cris') . '</p>';
+                $output = '<p>' . self::label('Falscher Parameter für Publikationssubtyp', $sc_lang) . '</p>';
                 return $output;
             }
             if (!empty($pubSubTyp)) {
@@ -339,7 +390,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Awards
      */
 
-    public static function award_filter($year = '', $start = '', $end = '', $type = ''): array|string|null
+    public static function award_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de'): array|string|null
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -362,7 +413,7 @@ public static function sortByKey(array &$array, string $key): void {
                 $awardTyp = (array) self::getType('awards', $type);
             }
             if (empty($awardTyp)) {
-                $output = '<p>' . __('Falscher Parameter für Auszeichnungstyp', 'fau-cris') . '</p>';
+                $output = '<p>' . self::label('Falscher Parameter für Auszeichnungstyp', $sc_lang) . '</p>';
                 return $output;
             }
             $filter['type of award__eq'] = $awardTyp;
@@ -377,7 +428,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Projekte
      */
 
-    public static function project_filter($year = '', $start = '', $end = '', $type = '', $status = '')
+    public static function project_filter($year = '', $start = '', $end = '', $type = '', $status = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -407,7 +458,7 @@ public static function sortByKey(array &$array, string $key): void {
             if (empty($projTyp)) {
                 return new \WP_Error(
                     'cris-project-type',
-                    __('Falscher Parameter für Projekttyp', 'fau-cris')
+                    self::label('Falscher Parameter für Projekttyp', $sc_lang)
                 );
             }
             $filter['project type__eq'] = $projTyp;
@@ -443,7 +494,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Patente
      */
 
-    public static function patent_filter($year = '', $start = '', $end = '', $type = '')
+    public static function patent_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -466,7 +517,7 @@ public static function sortByKey(array &$array, string $key): void {
                 $patTyp = (array) self::getType('patents', $type);
             }
             if (empty($patTyp)) {
-                return __('Falscher Parameter für Patenttyp', 'fau-cris');
+                return self::label('Falscher Parameter für Patenttyp', $sc_lang);
             }
             $filter['patenttype__eq'] = $patTyp;
         }
@@ -480,7 +531,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Aktivitäten
      */
 
-    public static function activity_filter($year = '', $start = '', $end = '', $type = '')
+    public static function activity_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de')
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -505,7 +556,7 @@ public static function sortByKey(array &$array, string $key): void {
             if (empty($activityTyp)) {
                 return new \WP_Error(
                     'invalid-activity-type',  // Unique error code
-               __('Falscher Parameter für Aktivitätstyp', 'fau-cris')  // Error message
+               self::label('Falscher Parameter für Aktivitätstyp', $sc_lang)  // Error message
            );
             }
             $filter['type of activity__eq'] = $activityTyp;
@@ -581,7 +632,7 @@ public static function sortByKey(array &$array, string $key): void {
      * Array zur Definition des Filters für Standardisierungen
      */
 
-    public static function standardizations_filter($year = '', $start = '', $end = '', $type = ''): array|string|null
+    public static function standardizations_filter($year = '', $start = '', $end = '', $type = '', $sc_lang = 'de'): array|string|null
     {
         $filter = array();
         if ($year !== '' && $year !== null) {
@@ -604,7 +655,7 @@ public static function sortByKey(array &$array, string $key): void {
                 $stanTyp = (array) self::getType('standardizations', $type);
             }
             if (empty($stanTyp)) {
-                return '<p>' . __('Falscher Parameter für Standardisierungstyp', 'fau-cris') . '</p>';
+                return '<p>' . self::label('Falscher Parameter für Standardisierungstyp', $sc_lang) . '</p>';
             }
             $filter['subtype__eq'] = $stanTyp;
         }
@@ -781,8 +832,12 @@ public static function sortByKey(array &$array, string $key): void {
      * pages. FAUdir is preferred, FAU Person is used while a person has not been
      * migrated yet, and a plain CRIS link is the last resort. Both plugins may
      * be active at the same time, so neither is assumed to be present.
+     *
+     * $fallback = 'none' drops that last resort and returns an empty string, so
+     * a caller that lists the people without a person page separately can tell
+     * them apart without resolving the name a second time.
      */
-    public static function get_person_card($id, $firstname, $lastname, $cms, $nameorder = '', $faudir_format = 'compact', $faudir_hide = ''): string
+    public static function get_person_card($id, $firstname, $lastname, $cms, $nameorder = '', $faudir_format = 'compact', $faudir_hide = '', $fallback = 'link'): string
     {
         if ($cms == 'wp') {
             // The format is per source: FAU Person has no compact format, so
@@ -816,7 +871,68 @@ public static function sortByKey(array &$array, string $key): void {
             }
         }
 
+        if ($fallback === 'none') {
+            return '';
+        }
+
         return self::get_person_link($id, $firstname, $lastname, 'cris', $cms, '', array(), 0);
+    }
+
+    /*
+     * Name of a CRIS person for a plain list: linked to their local person page
+     * where the site has one, to their CRIS profile otherwise. The sources are
+     * asked in the same order as in get_person_card(), which renders the same
+     * people as cards. Every entry carries the same markup, so a list does not
+     * mix linked and unlinked names of different shapes.
+     */
+    public static function get_person_list_link($id, $firstname, $lastname, $cms, $nameorder = ''): string
+    {
+        if ($cms == 'wp') {
+            $sources = array(
+                'faudir' => self::faudir_post_type(),
+                'person' => 'person',
+            );
+
+            foreach ($sources as $shortcode => $post_type) {
+                if (!shortcode_exists($shortcode)) {
+                    continue;
+                }
+                $pid = self::person_exists($cms, $firstname, $lastname, array(), $nameorder, $post_type);
+                if (!$pid) {
+                    continue;
+                }
+                $permalink = get_permalink($pid);
+                if ($permalink) {
+                    return '<a href="' . esc_url($permalink) . '">' . esc_html(self::person_name($firstname, $lastname, $nameorder)) . '</a>';
+                }
+            }
+        }
+
+        return self::get_person_cris_link($id, $firstname, $lastname, $nameorder);
+    }
+
+    /*
+     * Name of a CRIS person linked to their public CRIS profile, without asking
+     * the site for a person page. Callers that have already established there is
+     * none, while resolving a card, use this directly rather than searching the
+     * same name a second time.
+     */
+    public static function get_person_cris_link($id, $firstname, $lastname, $nameorder = ''): string
+    {
+        $name = self::person_name($firstname, $lastname, $nameorder);
+
+        // Without a CRIS ID there is nothing to link to and the name is all the
+        // entry can show.
+        if (is_numeric($id) && strlen($id) > 2) {
+            return '<a href="' . esc_url(FAU_CRIS::cris_publicweb . 'persons/' . $id) . '" class="extern">' . esc_html($name) . '</a>';
+        }
+
+        return esc_html($name);
+    }
+
+    private static function person_name($firstname, $lastname, $nameorder = ''): string
+    {
+        return $nameorder == 'lastname-firstname' ? $lastname . ', ' . $firstname : $firstname . ' ' . $lastname;
     }
 
     /*
@@ -887,25 +1003,48 @@ public static function sortByKey(array &$array, string $key): void {
         return $person;
     }
 
-    public static function make_date($start, $end): string
+    /*
+     * Date or date range of a CRIS item. The prefix of an open-ended range
+     * belongs to the CRIS output and therefore follows the language of the
+     * block, like the names from Dicts next to it, rather than the WordPress
+     * locale: the surrounding site may well resolve that locale to another
+     * language than the one the block was asked to display.
+     */
+    public static function make_date($start, $end, $lang = 'de'): string
     {
+        // Both the order of the parts and the month names come from the block,
+        // not from the site: the site-wide date format can only describe one
+        // language, which left a German block reading "Oktober 1, 2025".
+        $format = $lang == 'en' ? 'j F Y' : 'j. F Y';
+        // en_US for the same reason as in label(): switch_to_locale() only ever
+        // accepts the English locale WordPress ships with.
+        $switched = switch_to_locale($lang == 'en' ? 'en_US' : 'de_DE');
         $date = '';
         if ($start != '') {
-            $start = date_i18n(get_option('date_format'), strtotime($start));
+            $start = date_i18n($format, strtotime($start));
         }
         if ($end != '') {
-            $end = date_i18n(get_option('date_format'), strtotime($end));
+            $end = date_i18n($format, strtotime($end));
+        }
+        if ($switched) {
+            restore_previous_locale();
         }
         if ($start != '' && $end != '') {
             $date = $start . " - " . $end;
         } elseif ($start != '' && $end == '') {
-            $date = __('seit', 'fau-cris') . " " . $start;
+            $date = ($lang == 'en' ? 'since' : 'seit') . " " . $start;
         } elseif ($start == '' && $end != '') {
-            $date = __('bis', 'fau-cris') . " " . $end;
+            $date = ($lang == 'en' ? 'till' : 'bis') . " " . $end;
         }
         return $date;
     }
 
+    /*
+     * Link to a CRIS item: a local page carrying its title where the site has
+     * one, otherwise its permalink on cris.fau.de. Both the title searched for
+     * and $lang describe the displayed content, so callers pass the language of
+     * the block rather than the language of the surrounding page.
+     */
     public static function get_item_url($item, $title, $cris_id, $page_id = '', $lang = 'de')
     {
         // First search in subpages

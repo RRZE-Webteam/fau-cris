@@ -54,7 +54,7 @@ class Patente
         if ((!$this->orgNr || $this->orgNr == 0) && $id == '') {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', $sc_lang)
             );
         }
         if (in_array($einheit, array("person", "orga", "patent"))) {
@@ -67,10 +67,10 @@ class Patente
         }
         $this->page_lang = $page_lang;
         $this->sc_lang = $sc_lang;
-        $this->langdiv_open = '<div class="cris">';
+        $this->langdiv_open = '<div class="fau-cris cris">';
         $this->langdiv_close = '</div>';
         if ($sc_lang != $this->page_lang) {
-            $this->langdiv_open = '<div class="cris" lang="' . $sc_lang . '">';
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
         }
     }
 
@@ -97,7 +97,7 @@ class Patente
         $patentArray = $this->fetch_patents($year, $start, $end, $type);
 
         if (!count($patentArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Patente gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Patente gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -140,7 +140,7 @@ class Patente
         $patentArray = $this->fetch_patents($year, $start, $end, $type);
 
         if (!count($patentArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Patente gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Patente gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -171,7 +171,7 @@ class Patente
             foreach ($patentList as $array_year => $patents) {
                 if (empty($year)) {
                     $output .= '<h3 class="clearfix clear">';
-                    $output .= !empty($array_year) ? $array_year : __('Ohne Jahr', 'fau-cris');
+                    $output .= !empty($array_year) ? $array_year : Tools::label('Ohne Jahr', $this->sc_lang);
                     $output .= '</h3>';
                 }
                 $output .= $this->make_list($patents, $showname, $showyear, $showpatentname);
@@ -204,7 +204,7 @@ class Patente
         $patentArray = $this->fetch_patents($year, $start, $end, $type);
 
         if (!count($patentArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Patente gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Patente gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -266,16 +266,20 @@ class Patente
 	 */
     public function singlePatent($hide = '', $showname = 1, $showyear = 0, $showpatentname = 1)
     {
-        $ws = new CRIS_patents();
+        $ws = new CRIS_patents($this->sc_lang);
 
         try {
             $patentArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-patents-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $patentArray = array();
         }
 
         if (!count($patentArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Patente gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Patente gefunden.', $this->sc_lang);
             return $output;
         }
 
@@ -294,9 +298,9 @@ class Patente
 	 */
 
     private function fetch_patents($year = '', $start = '', $end = '', $type = ''): array {
-        $filter = Tools::patent_filter($year, $start, $end, $type);
+        $filter = Tools::patent_filter($year, $start, $end, $type, $this->sc_lang);
 
-        $ws = new CRIS_patents();
+        $ws = new CRIS_patents($this->sc_lang);
         $patentArray = array();
 
         try {
@@ -371,7 +375,7 @@ class Patente
             $patentlist .= "<li>";
 
             if (!empty($patent_name)) {
-                $patentlist .= "<strong><a href=\"" . Tools::get_item_url("patents", $patent_name, $patent_id, $post->ID, $this->page_lang) . "\" title=\"" . __('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', 'fau-cris') . "\">" . $patent_name . "</a></strong>";
+                $patentlist .= "<strong><a href=\"" . Tools::get_item_url("patents", $patent_name, $patent_id, $post->ID, $this->sc_lang) . "\" title=\"" . Tools::label('Detailansicht auf cris.fau.de in neuem Fenster &ouml;ffnen', $this->sc_lang) . "\">" . $patent_name . "</a></strong>";
             }
             if (!empty($patent_type) || !empty($patent_number)) {
                 $patentlist .= " (";
@@ -381,7 +385,7 @@ class Patente
             }
             if (!empty($patent_number)) {
                 if (!empty($patent_link)) {
-                    $patentlist .= '<a href="' . $patent_link . '" target="blank" title="' . __('Eintrag auf DEPATISnet in neuem Fenster &ouml;ffnen', 'fau-cris') . '">';
+                    $patentlist .= '<a href="' . $patent_link . '" target="blank" title="' . Tools::label('Eintrag auf DEPATISnet in neuem Fenster &ouml;ffnen', $this->sc_lang) . '">';
                 }
                 $patentlist .= $patent_number;
                 if (!empty($patent_link)) {
@@ -392,7 +396,7 @@ class Patente
                 $patentlist .= ")";
             }
             if (!empty($inventors)) {
-                $patentlist .= "<br />" . __('Erfinder', 'fau-cris') . ": " . $inventors_html;
+                $patentlist .= "<br />" . Tools::label('Erfinder', $this->sc_lang) . ": " . $inventors_html;
             }
             $patentlist .= "</li>";
         }
@@ -412,7 +416,7 @@ class CRIS_patents extends Webservice
         if ($orgaID === null || $orgaID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', $this->lang)
 	        );
         }
 
@@ -431,7 +435,7 @@ class CRIS_patents extends Webservice
         if ($persID === null || $persID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', $this->lang)
 	        );
         }
 
@@ -450,7 +454,7 @@ class CRIS_patents extends Webservice
         if ($awarID === null || $awarID === "0") {
 	        return new \WP_Error(
 		        'cris-orgid-error',
-		        __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', 'fau-cris')
+		        Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Patents an.', $this->lang)
 	        );
         }
 
@@ -484,7 +488,10 @@ class CRIS_patents extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

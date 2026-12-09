@@ -22,11 +22,14 @@ class Projekte
     public $order;
     public $cris_project_link;
     public $page_lang;
+    public $langdiv_open;
+    public $langdiv_close;
+    public $sc_lang;
     public $einheit;
     public \WP_Error|null $error = null;
     public ?\WP_Error $fetchError = null;
 
-    public function __construct($einheit = '', $id = '', $page_lang = 'de')
+    public function __construct($einheit = '', $id = '', $page_lang = 'de', $sc_lang = 'de')
     {
         if (isset($_SERVER['PHP_SELF']) && strpos(sanitize_text_field(wp_unslash($_SERVER['PHP_SELF'])), "vkdaten/tools/")) {
             $this->cms = 'wbk';
@@ -49,6 +52,15 @@ class Projekte
         }
 
         $this->page_lang = $page_lang;
+        $this->sc_lang = $sc_lang;
+
+        // Projekte was the one renderer without the wrapper, so a project list
+        // asked for in the other language carried no lang attribute at all.
+        $this->langdiv_open = '<div class="fau-cris cris">';
+        $this->langdiv_close = '</div>';
+        if ($sc_lang != $this->page_lang) {
+            $this->langdiv_open = '<div class="fau-cris cris" lang="' . esc_attr($sc_lang) . '">';
+        }
      
         if (in_array($einheit, array("person", "orga", "award", "awardnameid", "project", "field"))) {
             $this->einheit = $einheit;
@@ -59,7 +71,7 @@ class Projekte
         if (!$this->id) {
             $this->error = new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->sc_lang)
             );
         }
     }
@@ -81,7 +93,7 @@ class Projekte
              $b_cftitle_en=$this->normalizeTitle($b->attributes['cftitle_en']);
             $b_cftitle_de=$this->normalizeTitle($b->attributes['cftitle']);
 
-      switch ($this->page_lang) {
+      switch ($this->sc_lang) {
                 case 'en':
                     $aTitle = ($a_cftitle_en != '') ? $a_cftitle_en : $a_cftitle_de;
                     $bTitle = ($b_cftitle_en != '') ?  $b_cftitle_en : $b_cftitle_de;
@@ -127,11 +139,11 @@ class Projekte
         $field = $param['field'] ?? '';
         
         if(!empty($field)){   
-            return $this->fieldProj($param['field'],$param);  
+            return $this->langdiv_open . $this->fieldProj($param['field'],$param) . $this->langdiv_close;
         }
         $projArray = $this->fetch_projects($year, $start, $end, $type, $role, $status);
         if (empty($projArray)) {
-            return Tools::no_data_message($this->fetchError, __('Es wurden leider keine Projekte gefunden.', 'fau-cris'));
+            return $this->langdiv_open . Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang) . $this->langdiv_close;
         }
         
         // sortiere nach Erscheinungsdatum
@@ -166,7 +178,7 @@ class Projekte
 
         
 
-        return $output;
+        return $this->langdiv_open . $output . $this->langdiv_close;
     }
     //  END::projListe
 
@@ -194,8 +206,8 @@ class Projekte
         $projArray = $this->fetch_projects($year, $start, $end, $type, $role, $status);
 
         if (!count($projArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Projekte gefunden.', 'fau-cris'));
-            return $output;
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
+            return $this->langdiv_open . $output . $this->langdiv_close;
         }
         foreach ($projArray as $id) {
             if (strpos($id->attributes['relpersidlead'], $this->id) !== false) {
@@ -210,7 +222,7 @@ class Projekte
 
         $output = '';
         foreach ($projList as $array_role => $projects) {
-            $title = Tools::getTitle('projectroles', $array_role, $this->page_lang);
+            $title = Tools::getTitle('projectroles', $array_role, $this->sc_lang);
             $output .= '<h3>' . $title . '</h3>';
             if ($content == '') {
                 $output .= $this->make_list($projects, $hide);
@@ -218,7 +230,7 @@ class Projekte
                 $output .= $this->make_custom_list($projects, $content);
             }
         }
-        return $output;
+        return $this->langdiv_open . $output . $this->langdiv_close;
     }
     //  End::projNachRolle
 
@@ -247,8 +259,8 @@ class Projekte
         $projArray = $this->fetch_projects($year, $start, $end, $type, $role, $status);
 
         if (!count($projArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Projekte gefunden.', 'fau-cris'));
-            return $output;
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
+            return $this->langdiv_open . $output . $this->langdiv_close;
         }
         
         // sortiere nach Erscheinungsjahr, innerhalb des Jahres nach Erstautor
@@ -289,7 +301,7 @@ class Projekte
                 }
             }
         }
-        return $output;
+        return $this->langdiv_open . $output . $this->langdiv_close;
     }
     //  End::projNachJahr
 
@@ -316,8 +328,8 @@ class Projekte
         $projArray = $this->fetch_projects($year, $start, $end, $type, $role, $status);
 
         if (!count($projArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Projekte gefunden.', 'fau-cris'));
-            return $output;
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
+            return $this->langdiv_open . $output . $this->langdiv_close;
         }
         
         // Projekttypen sortieren
@@ -345,7 +357,7 @@ class Projekte
                 $expandall = '';
             }
             foreach ($projList as $array_type => $projects) {
-                $title = Tools::getTitle('projects', $array_type, $this->page_lang);
+                $title = Tools::getTitle('projects', $array_type, $this->sc_lang);
                 if (!empty($param['order2']) && $param['order2']==='title') {
                     uasort($projects, [$this,'project_title_filter']);
                  }
@@ -360,7 +372,7 @@ class Projekte
                     uasort($projects, [$this,'project_title_filter']);
                  }
                 if (empty($type)) {
-                    $title = Tools::getTitle('projects', $array_type, $this->page_lang);
+                    $title = Tools::getTitle('projects', $array_type, $this->sc_lang);
                     $output .= "<h3>";
                     $output .= $title;
                     $output .= "</h3>";
@@ -372,7 +384,7 @@ class Projekte
                 }
             }
         }
-        return $output;
+        return $this->langdiv_open . $output . $this->langdiv_close;
     }
     //  End::projNachTyp
 
@@ -390,16 +402,20 @@ class Projekte
     public function singleProj($param = array())
     {
        
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         try {
             $projArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-projects-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $projArray = array();
         }
 
         if (!count($projArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Projekte gefunden.', 'fau-cris'));
-            return $output;
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
+            return $this->langdiv_open . $output . $this->langdiv_close;
         }
         $externalPartnerArray=$ws->by_proj_has_eorg($this->id);
 
@@ -409,7 +425,7 @@ class Projekte
             $output = $this->make_single($projArray, $param,$externalPartnerArray);
         }
 
-        return $output;
+        return $this->langdiv_open . $output . $this->langdiv_close;
     }
     //  End::singleProj
 
@@ -426,20 +442,24 @@ class Projekte
 
     public function customProj($content = '', $param = array())
     {
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         try {
             $projArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-projects-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $projArray = array();
         }
 
         if (!count($projArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Projekte gefunden.', 'fau-cris'));
-            return $output;
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
+            return $this->langdiv_open . $output . $this->langdiv_close;
         }
 
         $output = $this->make_custom_single($projArray, $content, $param);
-        return $output;
+        return $this->langdiv_open . $output . $this->langdiv_close;
     }
     //End::customProj
 
@@ -454,27 +474,17 @@ class Projekte
      */
     public function pubProj($pub, $seed = false)
     {
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
         try {
             $projArray = $ws->by_pub($pub);
         } catch (\Throwable $ex) {
-            return;
+            $projArray = array();
         }
         if (!count($projArray)) {
-            return;
-        }
-
-        $firstItem = reset($projArray);
-        if ($firstItem && isset($firstItem->attributes['relation right seq'])) {
-            //if (array_key_exists('relation right seq', reset($projArray)->attributes)) {
-            $sortby = 'relation right seq';
-            $orderby = $sortby;
-        } else {
-            $sortby = null;
-            $orderby = __('O.A.', 'fau-cris');
+            return array('title' => '', 'link' => '');
         }
 
         // sortiere nach Erscheinungsdatum
@@ -521,9 +531,9 @@ class Projekte
     {
         $awardArray = [];
 
-        $filter = Tools::project_filter($year, $start, $end, $type, $status);
+        $filter = Tools::project_filter($year, $start, $end, $type, $status, $this->sc_lang);
         if (!is_wp_error($filter)) {
-            $ws = new CRIS_projects();
+            $ws = new CRIS_projects($this->sc_lang);
             if ($this->einheit == "orga") {
                 $awardArray = $ws->by_orga_id($this->id, $filter);
             } elseif ($this->einheit == "person") {
@@ -574,22 +584,22 @@ class Projekte
             $imgs = self::get_project_images($project['ID']);
             $proj_details = array();
 
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
-                    $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
                     break;
                 case 'de':
                 default:
                     $title = ($project['cftitle'] != '') ? $project['cftitle'] : $project['cftitle_en'];
-                    $description = ($project['cfabstr'] != '') ? $project['cfabstr'] : $project['cfabstr_en'];
                     break;
             }
+            $descriptionField = self::project_description_field($project, $this->sc_lang);
+            $description = ($descriptionField !== '') ? $project[$descriptionField] : '';
             $proj_details['#title#'] = htmlentities($title, ENT_QUOTES);
             $proj_details['#description#'] = strip_tags($description,Tools::$whitelist_tags);
 
-            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->page_lang);
-            $proj_details['#parentprojecttitle#'] = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->sc_lang);
+            $proj_details['#parentprojecttitle#'] = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
             $leaderIDs = explode(",", $project['relpersidlead']);
             $collIDs = explode(",", $project['relpersidcoll']);
             $persons = $this->get_project_persons($id, $leaderIDs, $collIDs);
@@ -612,7 +622,6 @@ class Projekte
             $proj_details['#funding#'] = implode(', ', $funding);
             $proj_details['#url#'] = $project['cfuri'];
             $proj_details['#acronym#'] = $project['cfacro'];
-            $description = ($this->page_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
             $proj_details['#publications#'] = $this->get_project_publications($id, $param);
             $proj_details['#image1#'] = '';
             if (count($imgs)) {
@@ -658,7 +667,7 @@ class Projekte
             $imgs = self::get_project_images($project['ID']);
 
             $proj_details = array();
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -671,8 +680,8 @@ class Projekte
             }
             $proj_details['#title#'] = htmlentities($title, ENT_QUOTES);
             $proj_details['#description#'] = strip_tags($description,Tools::$whitelist_tags);
-            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->page_lang);
-            $proj_details['#parentprojecttitle#'] = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+            $proj_details['#type#'] = Tools::getName('projects', $project['project type'], $this->sc_lang);
+            $proj_details['#parentprojecttitle#'] = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
             $start = $project['cfstartdate'];
             $proj_details['#start#'] = date_i18n(get_option('date_format'), strtotime($start));
             $end = $project['cfenddate'];
@@ -682,7 +691,7 @@ class Projekte
             $proj_details['#funding#'] = implode(', ', $funding);
             $proj_details['#url#'] = $project['cfuri'];
             $proj_details['#acronym#'] = $project['cfacro'];
-            $description = ($this->page_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
+            $description = ($this->sc_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
             $proj_details['#image1#'] = '';
             if (count($imgs)) {
                 $i = 1;
@@ -730,21 +739,21 @@ class Projekte
             unset($project['attributes']);
 
             $id = $project['ID'];
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
-                    $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
                     break;
                 case 'de':
                 default:
                     $title = ($project['cftitle'] != '') ? $project['cftitle'] : $project['cftitle_en'];
-                    $description = ($project['cfabstr'] != '') ? $project['cfabstr'] : $project['cfabstr_en'];
                     break;
             }
             $title = htmlentities($title, ENT_QUOTES);
+            $descriptionField = self::project_description_field($project, $this->sc_lang);
+            $description = ($descriptionField !== '') ? $project[$descriptionField] : '';
             $description = str_replace(["\n", "\t", "\r"], '', $description);
             $description = strip_tags($description,Tools::$whitelist_tags);
-            $type = Tools::getName('projects', $project['project type'], $this->page_lang);
+            $type = Tools::getName('projects', $project['project type'], $this->sc_lang);
             $imgs = self::get_project_images($project['ID']);
             $acronym = $project['cfacro'];
 
@@ -768,7 +777,7 @@ class Projekte
             }
 
             if (!in_array('details', $param['hide'])) {
-                $parentprojecttitle = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+                $parentprojecttitle = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
                 $leaderIDs = explode(",", $project['relpersidlead']);
                 $collIDs = explode(",", $project['relpersidcoll']);
                 $persons = $this->get_project_persons($id, $leaderIDs, $collIDs);
@@ -791,41 +800,42 @@ class Projekte
 
                 $projlist .= "<p class=\"project-details\">";
                 if (!empty($parentprojecttitle)) {
-                    $projlist .= "<strong>" . __('Titel des Gesamtprojektes', 'fau-cris') . ': </strong>' . $parentprojecttitle;
+                    $projlist .= "<strong>" . Tools::label('Titel des Gesamtprojektes', $this->sc_lang) . ': </strong>' . $parentprojecttitle;
                 }
                 if (!empty($leaders) && !in_array('leaders', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('Projektleitung', 'fau-cris') . ': </strong>';
+                    $projlist .= "<br /><strong>" . Tools::label('Projektleitung', $this->sc_lang) . ': </strong>';
                     $projlist .= implode(', ', $leaders);
                 }
                 if (!empty($members) && !in_array('members', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('Projektbeteiligte', 'fau-cris') . ': </strong>';
+                    $projlist .= "<br /><strong>" . Tools::label('Projektbeteiligte', $this->sc_lang) . ': </strong>';
                     $projlist .= implode(', ', $members);
                 }
                 if (!empty($start) && !in_array('start', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('Projektstart', 'fau-cris') . ': </strong>' . $start;
+                    $projlist .= "<br /><strong>" . Tools::label('Projektstart', $this->sc_lang) . ': </strong>' . $start;
                 }
                 if (!empty($end) && !in_array('end', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('Projektende', 'fau-cris') . ': </strong>' . $end;
+                    $projlist .= "<br /><strong>" . Tools::label('Projektende', $this->sc_lang) . ': </strong>' . $end;
                 }
                 if (!empty($extend) && !in_array('extend', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('Laufzeitverlängerung bis', 'fau-cris') . ': </strong>' . $extend;
+                    $projlist .= "<br /><strong>" . Tools::label('Laufzeitverlängerung bis', $this->sc_lang) . ': </strong>' . $extend;
                 }
                 if (!empty($acronym)  && !in_array('acro', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('Akronym', 'fau-cris') . ": </strong>" . $acronym;
+                    $projlist .= "<br /><strong>" . Tools::label('Akronym', $this->sc_lang) . ": </strong>" . $acronym;
                 }
                 if (!empty($funding) && !in_array('funding', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('Mittelgeber', 'fau-cris') . ': </strong>';
+                    $projlist .= "<br /><strong>" . Tools::label('Mittelgeber', $this->sc_lang) . ': </strong>';
                     $projlist .= implode(', ', $funding);
                 }
                 if (!empty($url) && !in_array('url', $param['hide'])) {
-                    $projlist .= "<br /><strong>" . __('URL', 'fau-cris') . ": </strong><a href=\"" . $url . "\">" . $url . "</a>";
+                    $projlist .= "<br /><strong>" . Tools::label('URL', $this->sc_lang) . ": </strong><a href=\"" . $url . "\">" . $url . "</a>";
                 }
                 $projlist .= "</p>";
             }
 
             if (!in_array('abstract', $param['hide'])) {
                 if ($description) {
-                    $projlist .= "<h4>" . __('Abstract', 'fau-cris') . ": </h4>" . "<p class=\"project-description\">" . $description . '</p>';
+                    $descriptionLabel = str_starts_with($descriptionField, 'kurzbeschreibung') ? 'Kurzbeschreibung' : 'Abstract';
+                    $projlist .= "<h4>" . Tools::label($descriptionLabel, $this->sc_lang) . ": </h4>" . "<p class=\"project-description\">" . $description . '</p>';
                 }
             }
 
@@ -834,7 +844,7 @@ class Projekte
                 $externalPartneName=Tools::get_external_project_partner_name($externalPartnerArray);
 
                 if (!empty($externalPartneName)) {
-                    $projlist .= "<h3>" . __('Externe Partner', 'fau-cris') . ": </h3>";
+                    $projlist .= "<h3>" . Tools::label('Externe Partner', $this->sc_lang) . ": </h3>";
                     $projlist .= "<ul>";
                     foreach ($externalPartneName as $partnerName) {
                         $projlist .= "<li>";
@@ -849,7 +859,7 @@ class Projekte
                 $publications = $this->get_project_publications($id, $param);
                 if (!empty($publications) && $publications!='') {
                     if (!empty($publications) && trim(wp_strip_all_tags($publications)) !== '') {
-                        $projlist  .= "<h4>" . __('Publikationen', 'fau-cris') . ": </h4>" . $publications;
+                        $projlist  .= "<h4>" . Tools::label('Publikationen', $this->sc_lang) . ": </h4>" . $publications;
 
                     }
                 }
@@ -859,6 +869,28 @@ class Projekte
         return $projlist;
     }
     //  End::make_single
+
+    /*
+     * The attribute a project detail page takes its description from: the
+     * Abstract, and only when CRIS holds no Abstract at all the
+     * Kurzbeschreibung. Both fields are language specific, so each is read in
+     * the language of the block first and in the other language second. The
+     * attribute is returned rather than its value because the section is
+     * labelled after the field it came from; an empty string means the project
+     * carries neither.
+     */
+    public static function project_description_field(array $project, string $lang = 'de'): string
+    {
+        $suffixes = ($lang == 'en') ? array('_en', '') : array('', '_en');
+        foreach (array('cfabstr', 'kurzbeschreibung') as $field) {
+            foreach ($suffixes as $suffix) {
+                if (trim((string) ($project[$field . $suffix] ?? '')) !== '') {
+                    return $field . $suffix;
+                }
+            }
+        }
+        return '';
+    }
 
     /**
      * Name : make_list
@@ -882,7 +914,7 @@ class Projekte
             unset($project['attributes']);
 
             $id = $project['ID'];
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -896,7 +928,7 @@ class Projekte
             $title = htmlentities($title, ENT_QUOTES);
             $description = str_replace(["\n", "\t", "\r"], '', $description);
             $description = strip_tags($description,Tools::$whitelist_tags);
-            $type = Tools::getName('projects', $project['project type'], $this->page_lang);
+            $type = Tools::getName('projects', $project['project type'], $this->sc_lang);
             $acronym = $project['cfacro'];
 
             $projlist .= "<li>";
@@ -907,14 +939,14 @@ class Projekte
             }
 
             if (!in_array('details', $hide)) {
-                $parentprojecttitle = ($this->page_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
+                $parentprojecttitle = ($this->sc_lang == 'en' && !empty($project['parentprojecttitle_en'])) ? $project['parentprojecttitle_en'] : $project['parentprojecttitle'];
                 $start = $project['cfstartdate'];
                 if (!in_array('end', $hide)) {
                     $end = (!empty($project['extension date'])) ? $project['extension date'] : ((!empty($project['cfenddate'])) ? $project['cfenddate'] : '');
                 } else {
                     $end = '';
                 }
-                $date = Tools::make_date($start, $end);
+                $date = Tools::make_date($start, $end, $this->sc_lang);
                 $funding = $this->get_project_funding($id);
                 $url = $project['cfuri'];
 
@@ -927,39 +959,39 @@ class Projekte
                 
                 $projlist .= "<div class=\"project-details\">";
                 if (!empty($parentprojecttitle)) {
-                    $projlist .= "<strong>" . __('Titel des Gesamtprojektes', 'fau-cris') . ': </strong>' . $parentprojecttitle . '<br />';
+                    $projlist .= "<strong>" . Tools::label('Titel des Gesamtprojektes', $this->sc_lang) . ': </strong>' . $parentprojecttitle . '<br />';
                 }
                 if (isset($leaders) && !empty($leaders)) {
-                    $projlist .= "<strong>" . __('Projektleitung', 'fau-cris') . ': </strong>';
+                    $projlist .= "<strong>" . Tools::label('Projektleitung', $this->sc_lang) . ': </strong>';
                     $projlist .= implode(', ', $leaders) . '<br />';
                 }
                 if (!empty($date)) {
-                    $projlist .= "<strong>" . __('Laufzeit', 'fau-cris') . ': </strong>' . $date . '<br />';
+                    $projlist .= "<strong>" . Tools::label('Laufzeit', $this->sc_lang) . ': </strong>' . $date . '<br />';
                 }
                 if (!in_array('acro', $hide)) {
                 if (!empty($acronym)) {
-                    $projlist .= "<strong>" . __('Akronym', 'fau-cris') . ": </strong>" . $acronym . '<br />';
+                    $projlist .= "<strong>" . Tools::label('Akronym', $this->sc_lang) . ": </strong>" . $acronym . '<br />';
                 }
                 }
                 if (!empty($funding)) {
-                    $projlist .= "<strong>" . __('Mittelgeber', 'fau-cris') . ': </strong>';
+                    $projlist .= "<strong>" . Tools::label('Mittelgeber', $this->sc_lang) . ': </strong>';
                     $projlist .= implode(', ', $funding) . '<br />';
                 }
                 if (!empty($url)) {
-                    $projlist .= "<strong>" . __('URL', 'fau-cris') . ": </strong><a href=\"" . $url . "\">" . $url . "</a>";
+                    $projlist .= "<strong>" . Tools::label('URL', $this->sc_lang) . ": </strong><a href=\"" . $url . "\">" . $url . "</a>";
                 }
                 $projlist .= "</div>";
             }
 
             if (!in_array('abstract', $hide) && !empty($description)) {
                 $projlist .= "<div>"
-                        . "<div class=\"abstract-title\"><a title=\"" . __('Abstract anzeigen', 'fau-cris') . "\">" . __('Abstract', 'fau-cris') . "</a> </div>"
+                        . "<div class=\"abstract-title\"><a title=\"" . Tools::label('Abstract anzeigen', $this->sc_lang) . "\">" . Tools::label('Abstract', $this->sc_lang) . "</a> </div>"
                         . "<div class=\"abstract\">" . $description . '</div>'
                         . '</div>';
             }
             if (!in_array('link', $hide) && !empty($id)) {
-                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->page_lang);
-                $projlist .= "<div>" . " &#8594;<a href=\"" . $link . "\">" . __('Mehr Informationen', 'fau-cris') . "</a> </div>";
+                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->sc_lang);
+                $projlist .= "<div>" . " &#8594;<a href=\"" . $link . "\">" . Tools::label('Mehr Informationen', $this->sc_lang) . "</a> </div>";
             }
             $projlist .= "</li>";
             if ($pubProj == 1) {
@@ -988,16 +1020,16 @@ class Projekte
      * $sdgTags is keyed by project ID; each entry is a list of
      * ['code' => ..., 'name' => ..., 'url' => ...].
      */
-    public function projectAccordion($projects, $hide = array(), $sdgTags = array()): string
+    public function projectAccordion($projects, $hide = array(), $sdgTags = array(), $hstart = 2): string
     {
-        return $this->make_accordion($projects, $hide, 1, $sdgTags);
+        return $this->make_accordion($projects, $hide, 1, $sdgTags, $hstart);
     }
 
-    private function make_accordion($projects, $hide = array(), $showtype = 1, $sdgTags = array())
+    private function make_accordion($projects, $hide = array(), $showtype = 1, $sdgTags = array(), $hstart = 2)
     {
         global $post;
-        $lang_key = ($this->page_lang == 'en') ? '_en' : '';
-        $projlist = '[accordion]';
+        $lang_key = ($this->sc_lang == 'en') ? '_en' : '';
+        $projlist = '[accordion hstart="' . absint($hstart) . '"]';
         foreach ($projects as $project) {
             $project = (array) $project;
             foreach ($project['attributes'] as $attribut => $v) {
@@ -1007,7 +1039,7 @@ class Projekte
 
             $id = $project['ID'];
             $acronym = $project['cfacro'];
-            switch ($this->page_lang) {
+            switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
                     $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
@@ -1036,7 +1068,7 @@ class Projekte
             $description = str_replace(['[', ']'], ['&#91;', '&#93;'], $description);
             
 
-            $type = Tools::getName('projects', $project['project type'], $this->page_lang);
+            $type = Tools::getName('projects', $project['project type'], $this->sc_lang);
 
 
             $projlist .= "[accordion-item title='" .
@@ -1054,22 +1086,22 @@ class Projekte
             } else {
                 $end = '';
             }
-            $date = Tools::make_date($start, $end);
+            $date = Tools::make_date($start, $end, $this->sc_lang);
             if (!empty($date)) {
-                $projlist .= "<strong>" . __('Laufzeit', 'fau-cris') . ': </strong>' . $date . '<br />';
+                $projlist .= "<strong>" . Tools::label('Laufzeit', $this->sc_lang) . ': </strong>' . $date . '<br />';
             }
             
             }
             if (!in_array('funding', $hide)) {
             $funding = $this->get_project_funding($id);
             if (!empty($funding)) {
-                $projlist .= "<strong>" . __('Mittelgeber', 'fau-cris') . ': </strong>';
+                $projlist .= "<strong>" . Tools::label('Mittelgeber', $this->sc_lang) . ': </strong>';
                 $projlist .= implode(', ', $funding) . '<br />';
             }
             }
             if (!in_array('acro', $hide)) {
             if (!empty($acronym)) {
-                $projlist .= "<strong>" . __('Akronym', 'fau-cris') . ": </strong>" . $acronym . '<br />';
+                $projlist .= "<strong>" . Tools::label('Akronym', $this->sc_lang) . ": </strong>" . $acronym . '<br />';
             }
             }
 
@@ -1095,7 +1127,7 @@ class Projekte
                 }
 
                   if (!empty($leaders) && !in_array('leader', $hide)) {
-                    $projlist .= "<strong>" . __('Projektleitung', 'fau-cris') . ': </strong>';
+                    $projlist .= "<strong>" . Tools::label('Projektleitung', $this->sc_lang) . ': </strong>';
                     $projlist .= implode(', ', $leaders) . '<br />';   
                 }
                 if (!empty($learde_kontakt_card) && !in_array('card', $hide)) {
@@ -1107,8 +1139,8 @@ class Projekte
                 $projlist .= "<p class=\"abstract\">" . $description . '</p>';
             }
             if (!in_array('link', $hide) && !empty($id)) {
-                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->page_lang);
-                $projlist .= "<p>" . "&#8594; <a href=\"" . $link . "\">" . __('Mehr Informationen', 'fau-cris') . "</a> </p>";
+                $link = Tools::get_item_url("projects", $title, $id, $post->ID, $this->sc_lang);
+                $projlist .= "<p>" . "&#8594; <a href=\"" . $link . "\">" . Tools::label('Mehr Informationen', $this->sc_lang) . "</a> </p>";
             }
             
             $projlist .= "[/accordion-item]";
@@ -1157,17 +1189,23 @@ class Projekte
     public function fieldProj($field,$param=array(), $return = 'list', $seed = false)
     {
 
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         if ($seed) {
             $ws->disable_cache();
         }
         try {
             $projArray = $ws->by_field($field);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-projects-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $projArray = array();
         }
         if (!count($projArray)) {
-            return;
+            return $return == 'array'
+                ? array()
+                : Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
         }
 
         if ($return == 'array') {
@@ -1207,14 +1245,18 @@ class Projekte
 
     public function fieldPersons($field,$param=array())
     {
-        $ws = new CRIS_projects();
+        $ws = new CRIS_projects($this->sc_lang);
         try {
             $projArray = $ws->by_field($field);
         } catch (\Throwable $ex) {
-            return;
+            $this->fetchError = new \WP_Error(
+                'cris-projects-fetch-failed',
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
+            );
+            $projArray = array();
         }
         if (!count($projArray)) {
-            return;
+            return Tools::no_data_message($this->fetchError, 'Es wurden leider keine Projekte gefunden.', $this->sc_lang);
         }
 
         if ($param['projects_status'] !== '' || $param['projects_start'] !== ''){
@@ -1407,7 +1449,7 @@ class CRIS_projects extends Webservice
         if ($orgaID === null || $orgaID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1428,7 +1470,7 @@ class CRIS_projects extends Webservice
         if ($persID === null || $persID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1455,7 +1497,7 @@ class CRIS_projects extends Webservice
         if ($projID === null || $projID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1475,7 +1517,7 @@ class CRIS_projects extends Webservice
         if ($fieldID === null || $fieldID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
         if (!is_array($fieldID)) {
@@ -1495,7 +1537,7 @@ class CRIS_projects extends Webservice
         if ($pubID === null || $pubID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1516,7 +1558,7 @@ class CRIS_projects extends Webservice
          if ($projID === null || $projID === "0") {
             return new \WP_Error(
                 'cris-orgid-error',
-                __('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID der Organisation, Person oder des Projektes an.', $this->lang)
             );
         }
 
@@ -1552,7 +1594,10 @@ class CRIS_projects extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;

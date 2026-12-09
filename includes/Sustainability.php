@@ -42,7 +42,7 @@ class Sustainability
         if ($id == '') {
             $this->error = new \WP_Error(
                 'cris-sdgid-error',
-                __('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', $sc_lang)
             );
         }
 
@@ -62,9 +62,9 @@ class Sustainability
     /*
      * Ausgabe eines einzelnen Nachhaltigkeitsziels.
      */
-    public function singleSDG($hide = '', $hstart = 2)
+    public function singleSDG($hide = '', $hstart = 2, $format = '')
     {
-        $ws = new CRIS_sdgs();
+        $ws = new CRIS_sdgs($this->sc_lang);
         try {
             $sdgArray = $ws->by_id($this->id);
         } catch (\Throwable $ex) {
@@ -84,7 +84,7 @@ class Sustainability
             );
             $this->fetchError = new \WP_Error(
                 'cris-sdg-fetch-failed',
-                __('CRIS-Anfrage fehlgeschlagen.', 'fau-cris')
+                Tools::label('CRIS-Anfrage fehlgeschlagen.', $this->sc_lang)
             );
             $sdgArray = array();
         }
@@ -98,20 +98,34 @@ class Sustainability
         }
 
         if (!count($sdgArray)) {
-            $output = Tools::no_data_message($this->fetchError, __('Es wurden leider keine Informationen gefunden.', 'fau-cris'));
+            $output = Tools::no_data_message($this->fetchError, 'Es wurden leider keine Informationen gefunden.', $this->sc_lang);
             return $this->langdiv_open . $output . $this->langdiv_close;
         }
 
-        $output = $this->make_single($sdgArray, $hide, $hstart);
+        $output = $this->make_single($sdgArray, $hide, $hstart, self::person_format($format));
 
         return $this->langdiv_open . $output . $this->langdiv_close;
+    }
+
+    /*
+     * How the people of a sustainability goal are rendered: "card" shows
+     * everybody as a card, "list" shows everybody as a plain list entry, and
+     * "mixed" groups the cards first and lists the people without a person page
+     * below them, so that the two shapes do not alternate. An unknown value
+     * falls back to the default instead of rendering nothing.
+     */
+    public static function person_format($format): string
+    {
+        $format = strtolower(trim((string) $format));
+
+        return in_array($format, array('list', 'card', 'mixed'), true) ? $format : 'mixed';
     }
 
     /* =========================================================================
      * Private Functions
       ======================================================================== */
 
-    private function make_single($sdgs, $hide = '', $hstart = 2): string
+    private function make_single($sdgs, $hide = '', $hstart = 2, $format = 'mixed'): string
     {
         $hidden = is_array($hide) ? array_map('trim', $hide) : array_map('trim', explode(',', (string) $hide));
         // Heading levels follow the page structure: hstart sets the main
@@ -128,9 +142,9 @@ class Sustainability
             unset($sdg['attributes']);
 
             $code = isset($sdg['code']) ? trim($sdg['code']) : '';
-            $name = ($this->page_lang == 'en' && !empty($sdg['name_en'])) ? $sdg['name_en'] : ($sdg['name'] ?? '');
-            $namelong = ($this->page_lang == 'en' && !empty($sdg['namelong_en'])) ? $sdg['namelong_en'] : ($sdg['namelong'] ?? '');
-            $description = ($this->page_lang == 'en' && !empty($sdg['description_en'])) ? $sdg['description_en'] : ($sdg['description'] ?? '');
+            $name = ($this->sc_lang == 'en' && !empty($sdg['name_en'])) ? $sdg['name_en'] : ($sdg['name'] ?? '');
+            $namelong = ($this->sc_lang == 'en' && !empty($sdg['namelong_en'])) ? $sdg['namelong_en'] : ($sdg['namelong'] ?? '');
+            $description = ($this->sc_lang == 'en' && !empty($sdg['description_en'])) ? $sdg['description_en'] : ($sdg['description'] ?? '');
 
             // Code und Kurzname (zweisprachig) in einer Überschrift,
             // z. B. "SDG 3 – Gesundheit und Wohlergehen".
@@ -147,9 +161,22 @@ class Sustainability
                 $body = $description !== '' ? $this->render_description($description) : '';
                 $title = $namelong !== '' ? $namelong : $code;
 
+                // A heading followed straight by the next heading leaves the
+                // section without any description, so a sentence introduces
+                // what the accordion below holds.
+                $output .= '<p class="cris-sdg-intro">'
+                    . esc_html(Tools::label('Dieses Nachhaltigkeitsziel im Detail:', $this->sc_lang))
+                    . '</p>';
+
                 if (shortcode_exists('collapsibles') && $title !== '') {
-                    $collapse = do_shortcode('[collapse title="' . esc_attr($title) . '"]' . $body . '[/collapse]');
-                    $output .= do_shortcode('[collapsibles]' . $collapse . '[/collapsibles]');
+                    // The wrapper hands its heading level down to the panel
+                    // through a global, so both shortcodes have to be expanded
+                    // in one call: a panel rendered beforehand would keep the
+                    // default level instead.
+                    $output .= do_shortcode(
+                        '[collapsibles hstart="' . $hSub . '"][collapse title="' . esc_attr($title) . '"]'
+                        . $body . '[/collapse][/collapsibles]'
+                    );
                 } else {
                     if ($namelong !== '') {
                         $output .= "<h{$hSub} class=\"cris-sdg-namelong\">" . esc_html($namelong) . "</h{$hSub}>";
@@ -159,7 +186,7 @@ class Sustainability
             }
 
             if (!in_array('persons', $hidden, true)) {
-                $output .= $this->make_persons($sdg['ID'], $hSub);
+                $output .= $this->make_persons($sdg['ID'], $hTitle, $format);
             }
         }
 
@@ -214,30 +241,70 @@ class Sustainability
     /*
      * GreenOffice-freigegebene Personen zum Nachhaltigkeitsziel.
      */
-    private function make_persons($sdgID, $hSub = 3): string
+    private function make_persons($sdgID, $hTitle = 2, $format = 'mixed'): string
     {
         $persons = $this->get_sdg_persons($sdgID);
         if (!count($persons)) {
             return '';
         }
 
-        $output = "<div class=\"cris-sdg-persons\">";
-        $output .= "<h{$hSub} class=\"cris-sdg-persons-title\">" . esc_html__('Beitragende Wissenschaftler/-innen', 'fau-cris') . "</h{$hSub}>";
-        $output .= "<div class=\"cris-sdg-persons-cards\">";
+        $cards = array();
+        $list = array();
 
         foreach ($persons as $person) {
             $firstname = $person->attributes['cffirstnames'] ?? '';
             $lastname = $person->attributes['cffamilynames'] ?? '';
 
-            $output .= "<div class=\"cris-sdg-person-card\">";
-            // Card from a local person page when one exists, CRIS link otherwise.
-            // The SDG list names contributors, it is not a contact directory,
-            // so the card drops the contact details and the job title.
-            $output .= Tools::get_person_card($person->ID, $firstname, $lastname, $this->cms, $this->name_order_plugin, 'card', 'email,phone,jobTitle');
+            if ($format == 'list') {
+                $list[] = Tools::get_person_list_link($person->ID, $firstname, $lastname, $this->cms, $this->name_order_plugin);
+                continue;
+            }
+
+            // Card from a local person page when one exists. The SDG list names
+            // contributors, it is not a contact directory, so the card drops the
+            // contact details and the job title. In the mixed format a person
+            // without a page yields no card and joins the list below, rather
+            // than standing in the grid as a bare name.
+            $card = Tools::get_person_card(
+                $person->ID,
+                $firstname,
+                $lastname,
+                $this->cms,
+                $this->name_order_plugin,
+                'card',
+                'email,phone,jobTitle',
+                $format == 'mixed' ? 'none' : 'link'
+            );
+            if (trim($card) !== '') {
+                $cards[] = $card;
+                continue;
+            }
+
+            // Resolving the card has just established that this person has no
+            // person page, so the CRIS profile is all the entry can link to and
+            // the name is not searched for a second time.
+            $list[] = Tools::get_person_cris_link($person->ID, $firstname, $lastname, $this->name_order_plugin);
+        }
+
+        $output = "<div class=\"cris-sdg-persons\">";
+        $output .= "<h{$hTitle} class=\"cris-sdg-persons-title\">" . esc_html(Tools::label('Beteiligte Forschende', $this->sc_lang)) . "</h{$hTitle}>";
+
+        if (count($cards)) {
+            $output .= "<div class=\"cris-sdg-persons-cards\">";
+            foreach ($cards as $card) {
+                $output .= "<div class=\"cris-sdg-person-card\">" . $card . "</div>";
+            }
             $output .= "</div>";
         }
 
-        $output .= "</div>";
+        if (count($list)) {
+            $output .= "<ul class=\"cris-sdg-persons-list\">";
+            foreach ($list as $item) {
+                $output .= "<li class=\"cris-sdg-person\">" . $item . "</li>";
+            }
+            $output .= "</ul>";
+        }
+
         $output .= "</div>";
         return $output;
     }
@@ -274,7 +341,7 @@ class CRIS_sdgs extends Webservice
         if ($sdgID === null || $sdgID === "0" || $sdgID === '') {
             return new \WP_Error(
                 'cris-sdgid-error',
-                __('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', 'fau-cris')
+                Tools::label('Bitte geben Sie die CRIS-ID des Nachhaltigkeitsziels an.', $this->lang)
             );
         }
 
@@ -309,7 +376,10 @@ class CRIS_sdgs extends Webservice
         if (empty($data) && $hadFailure) {
             $this->lastError = $this->lastError ?: new \WP_Error(
                 'cris-fetch-failed',
-                __('Data is currently unavailable.', 'fau-cris')
+                Tools::label(
+                    'Die CRIS-Daten sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.',
+                    $this->lang
+                )
             );
         } else {
             $this->lastError = null;
