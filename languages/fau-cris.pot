@@ -688,6 +688,10 @@ msgid "Bitte geben Sie eine gültige Forschungsfeld-ID an."
 msgstr ""
 
 #: includes/Sustainability.php
+msgid "Dieses Nachhaltigkeitsziel im Detail:"
+msgstr ""
+
+#: includes/Sustainability.php
 msgid "Beteiligte Forschende"
 msgstr ""
 
@@ -1083,6 +1087,10 @@ msgstr ""
 
 #: includes/XML.php:27
 msgid "Empty XML payload."
+msgstr ""
+
+#: includes/Personen.php
+msgid "%s ist an den folgenden Projekten beteiligt."
 msgstr ""
 
 #: includes/Personen.php

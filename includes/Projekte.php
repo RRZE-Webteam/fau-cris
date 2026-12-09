@@ -998,16 +998,16 @@ class Projekte
      * $sdgTags is keyed by project ID; each entry is a list of
      * ['code' => ..., 'name' => ..., 'url' => ...].
      */
-    public function projectAccordion($projects, $hide = array(), $sdgTags = array()): string
+    public function projectAccordion($projects, $hide = array(), $sdgTags = array(), $hstart = 2): string
     {
-        return $this->make_accordion($projects, $hide, 1, $sdgTags);
+        return $this->make_accordion($projects, $hide, 1, $sdgTags, $hstart);
     }
 
-    private function make_accordion($projects, $hide = array(), $showtype = 1, $sdgTags = array())
+    private function make_accordion($projects, $hide = array(), $showtype = 1, $sdgTags = array(), $hstart = 2)
     {
         global $post;
         $lang_key = ($this->sc_lang == 'en') ? '_en' : '';
-        $projlist = '[accordion]';
+        $projlist = '[accordion hstart="' . absint($hstart) . '"]';
         foreach ($projects as $project) {
             $project = (array) $project;
             foreach ($project['attributes'] as $attribut => $v) {

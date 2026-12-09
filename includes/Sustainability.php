@@ -161,9 +161,22 @@ class Sustainability
                 $body = $description !== '' ? $this->render_description($description) : '';
                 $title = $namelong !== '' ? $namelong : $code;
 
+                // A heading followed straight by the next heading leaves the
+                // section without any description, so a sentence introduces
+                // what the accordion below holds.
+                $output .= '<p class="cris-sdg-intro">'
+                    . esc_html(Tools::label('Dieses Nachhaltigkeitsziel im Detail:', $this->sc_lang))
+                    . '</p>';
+
                 if (shortcode_exists('collapsibles') && $title !== '') {
-                    $collapse = do_shortcode('[collapse title="' . esc_attr($title) . '"]' . $body . '[/collapse]');
-                    $output .= do_shortcode('[collapsibles]' . $collapse . '[/collapsibles]');
+                    // The wrapper hands its heading level down to the panel
+                    // through a global, so both shortcodes have to be expanded
+                    // in one call: a panel rendered beforehand would keep the
+                    // default level instead.
+                    $output .= do_shortcode(
+                        '[collapsibles hstart="' . $hSub . '"][collapse title="' . esc_attr($title) . '"]'
+                        . $body . '[/collapse][/collapsibles]'
+                    );
                 } else {
                     if ($namelong !== '') {
                         $output .= "<h{$hSub} class=\"cris-sdg-namelong\">" . esc_html($namelong) . "</h{$hSub}>";
@@ -173,7 +186,7 @@ class Sustainability
             }
 
             if (!in_array('persons', $hidden, true)) {
-                $output .= $this->make_persons($sdg['ID'], $hSub, $format);
+                $output .= $this->make_persons($sdg['ID'], $hTitle, $format);
             }
         }
 
@@ -228,7 +241,7 @@ class Sustainability
     /*
      * GreenOffice-freigegebene Personen zum Nachhaltigkeitsziel.
      */
-    private function make_persons($sdgID, $hSub = 3, $format = 'mixed'): string
+    private function make_persons($sdgID, $hTitle = 2, $format = 'mixed'): string
     {
         $persons = $this->get_sdg_persons($sdgID);
         if (!count($persons)) {
@@ -274,7 +287,7 @@ class Sustainability
         }
 
         $output = "<div class=\"cris-sdg-persons\">";
-        $output .= "<h{$hSub} class=\"cris-sdg-persons-title\">" . esc_html(Tools::label('Beteiligte Forschende', $this->sc_lang)) . "</h{$hSub}>";
+        $output .= "<h{$hTitle} class=\"cris-sdg-persons-title\">" . esc_html(Tools::label('Beteiligte Forschende', $this->sc_lang)) . "</h{$hTitle}>";
 
         if (count($cards)) {
             $output .= "<div class=\"cris-sdg-persons-cards\">";

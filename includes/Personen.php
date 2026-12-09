@@ -157,7 +157,7 @@ class Personen
             }
 
             if (!in_array('projects', $hidden, true)) {
-                $output .= $this->make_projects($param, $hidden, $hSub);
+                $output .= $this->make_projects($param, $hidden, $hTitle, $hSub, trim($firstname . ' ' . $lastname));
             }
         }
 
@@ -287,10 +287,27 @@ class Personen
     }
 
     /*
+     * Lead-in sentence between the projects heading and the accordion. A
+     * heading followed straight by the next heading leaves the section without
+     * any description, so the sentence names the person whose projects follow.
+     */
+    public static function projects_intro($name, $lang = 'de'): string
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return '';
+        }
+
+        return '<p class="cris-person-projects-intro">'
+            . esc_html(sprintf(Tools::label('%s ist an den folgenden Projekten beteiligt.', $lang), $name))
+            . '</p>';
+    }
+
+    /*
      * The person's projects as an accordion, rendered by the projects component
      * so the markup stays identical to show=projects.
      */
-    private function make_projects($param, $hidden, $hSub): string
+    private function make_projects($param, $hidden, $hTitle, $hSub, $name): string
     {
         $projekte = new Projekte('person', $this->id, $this->page_lang, $this->sc_lang);
         $ws = new CRIS_projects($this->sc_lang);
@@ -335,8 +352,9 @@ class Personen
         $projectHide = is_array($projectHide) ? $projectHide : array_map('trim', explode(',', (string) $projectHide));
 
         $output = "<div class=\"cris-person-projects\">";
-        $output .= "<h{$hSub} class=\"cris-person-projects-title\">" . esc_html(Tools::label('Projekte', $this->sc_lang)) . "</h{$hSub}>";
-        $output .= $projekte->projectAccordion($projects, $projectHide, $sdgTags);
+        $output .= "<h{$hTitle} class=\"cris-person-projects-title\">" . esc_html(Tools::label('Projekte', $this->sc_lang)) . "</h{$hTitle}>";
+        $output .= self::projects_intro($name, $this->sc_lang);
+        $output .= $projekte->projectAccordion($projects, $projectHide, $sdgTags, $hSub);
         $output .= "</div>";
 
         return $output;

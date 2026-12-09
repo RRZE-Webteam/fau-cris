@@ -57,6 +57,15 @@ transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
 
+= 3.29.36 =
+* The headings of `[cris show=person]` and `[cris show=sdg]` now nest
+  correctly: "Projekte" and "Beteiligte Forschende" are sections of their own
+  at the level `hstart` sets, and the accordion panels below them sit one level
+  further down, where they used to be rendered as `h2` regardless of the
+  surrounding headings
+* A sentence introduces the accordion of both blocks, so that a heading is no
+  longer followed straight by the next heading
+
 = 3.29.35 =
 * `[cris show=sdg]` takes a `format` attribute for the people of a goal:
   `format=card` shows everybody as a card, `format=list` shows everybody as a

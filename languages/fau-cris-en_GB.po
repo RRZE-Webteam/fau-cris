@@ -875,6 +875,10 @@ msgid "Bitte geben Sie eine gültige Forschungsfeld-ID an."
 msgstr "Please provide a valid field-of-research ID."
 
 #: includes/Sustainability.php
+msgid "Dieses Nachhaltigkeitsziel im Detail:"
+msgstr "This sustainability goal in detail:"
+
+#: includes/Sustainability.php
 msgid "Beteiligte Forschende"
 msgstr "Participating Researchers"
 
@@ -941,6 +945,10 @@ msgstr "Please provide the CRIS ID of the person."
 #: includes/Personen.php includes/Sustainability.php
 msgid "CRIS-Anfrage fehlgeschlagen."
 msgstr "The CRIS request failed."
+
+#: includes/Personen.php
+msgid "%s ist an den folgenden Projekten beteiligt."
+msgstr "%s participates in the following projects."
 
 #: includes/Personen.php
 msgid "Weiterlesen"
