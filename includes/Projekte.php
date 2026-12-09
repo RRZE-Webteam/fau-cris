@@ -587,14 +587,14 @@ class Projekte
             switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
-                    $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
                     break;
                 case 'de':
                 default:
                     $title = ($project['cftitle'] != '') ? $project['cftitle'] : $project['cftitle_en'];
-                    $description = ($project['cfabstr'] != '') ? $project['cfabstr'] : $project['cfabstr_en'];
                     break;
             }
+            $descriptionField = self::project_description_field($project, $this->sc_lang);
+            $description = ($descriptionField !== '') ? $project[$descriptionField] : '';
             $proj_details['#title#'] = htmlentities($title, ENT_QUOTES);
             $proj_details['#description#'] = strip_tags($description,Tools::$whitelist_tags);
 
@@ -622,7 +622,6 @@ class Projekte
             $proj_details['#funding#'] = implode(', ', $funding);
             $proj_details['#url#'] = $project['cfuri'];
             $proj_details['#acronym#'] = $project['cfacro'];
-            $description = ($this->sc_lang == 'en' && !empty($project['cfabstr_en'])) ? $project['cfabstr_en'] : $project['cfabstr'];
             $proj_details['#publications#'] = $this->get_project_publications($id, $param);
             $proj_details['#image1#'] = '';
             if (count($imgs)) {
@@ -743,15 +742,15 @@ class Projekte
             switch ($this->sc_lang) {
                 case 'en':
                     $title = ($project['cftitle_en'] != '') ? $project['cftitle_en'] : $project['cftitle'];
-                    $description = ($project['cfabstr_en'] != '') ? $project['cfabstr_en'] : $project['cfabstr'];
                     break;
                 case 'de':
                 default:
                     $title = ($project['cftitle'] != '') ? $project['cftitle'] : $project['cftitle_en'];
-                    $description = ($project['cfabstr'] != '') ? $project['cfabstr'] : $project['cfabstr_en'];
                     break;
             }
             $title = htmlentities($title, ENT_QUOTES);
+            $descriptionField = self::project_description_field($project, $this->sc_lang);
+            $description = ($descriptionField !== '') ? $project[$descriptionField] : '';
             $description = str_replace(["\n", "\t", "\r"], '', $description);
             $description = strip_tags($description,Tools::$whitelist_tags);
             $type = Tools::getName('projects', $project['project type'], $this->sc_lang);
@@ -835,7 +834,8 @@ class Projekte
 
             if (!in_array('abstract', $param['hide'])) {
                 if ($description) {
-                    $projlist .= "<h4>" . Tools::label('Abstract', $this->sc_lang) . ": </h4>" . "<p class=\"project-description\">" . $description . '</p>';
+                    $descriptionLabel = str_starts_with($descriptionField, 'kurzbeschreibung') ? 'Kurzbeschreibung' : 'Abstract';
+                    $projlist .= "<h4>" . Tools::label($descriptionLabel, $this->sc_lang) . ": </h4>" . "<p class=\"project-description\">" . $description . '</p>';
                 }
             }
 
@@ -869,6 +869,28 @@ class Projekte
         return $projlist;
     }
     //  End::make_single
+
+    /*
+     * The attribute a project detail page takes its description from: the
+     * Abstract, and only when CRIS holds no Abstract at all the
+     * Kurzbeschreibung. Both fields are language specific, so each is read in
+     * the language of the block first and in the other language second. The
+     * attribute is returned rather than its value because the section is
+     * labelled after the field it came from; an empty string means the project
+     * carries neither.
+     */
+    public static function project_description_field(array $project, string $lang = 'de'): string
+    {
+        $suffixes = ($lang == 'en') ? array('_en', '') : array('', '_en');
+        foreach (array('cfabstr', 'kurzbeschreibung') as $field) {
+            foreach ($suffixes as $suffix) {
+                if (trim((string) ($project[$field . $suffix] ?? '')) !== '') {
+                    return $field . $suffix;
+                }
+            }
+        }
+        return '';
+    }
 
     /**
      * Name : make_list

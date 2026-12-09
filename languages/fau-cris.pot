@@ -1104,3 +1104,7 @@ msgstr ""
 #: includes/Forschungsbereiche.php
 msgid "Bitte geben Sie die CRIS-ID des Forschungsbereichs an."
 msgstr ""
+
+#: includes/Projekte.php
+msgid "Kurzbeschreibung"
+msgstr ""

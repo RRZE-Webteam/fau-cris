@@ -969,3 +969,7 @@ msgstr "Please provide the research field FIELD ID."
 #: includes/Tools.php
 msgid "Falscher Parameter für Standardisierungstyp"
 msgstr "Invalid standardisation type"
+
+#: includes/Projekte.php
+msgid "Kurzbeschreibung"
+msgstr "Short description"

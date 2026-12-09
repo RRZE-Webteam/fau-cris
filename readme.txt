@@ -57,6 +57,15 @@ transients, so repeated page views do not query the webservice again.
 
 == Changelog ==
 
+= 3.29.37 =
+* The project detail page `[cris show=projects project=...]` falls back to the
+  "Kurzbeschreibung" of a project when CRIS holds no Abstract for it, so that
+  projects described only in that field are no longer shown without any
+  description. An Abstract still takes precedence when both are filled
+* The heading of that section names the field the text came from, so a
+  Kurzbeschreibung is no longer presented as an Abstract. The German heading
+  reads "Kurzbeschreibung", the English one "Short description"
+
 = 3.29.36 =
 * The headings of `[cris show=person]` and `[cris show=sdg]` now nest
   correctly: "Projekte" and "Beteiligte Forschende" are sections of their own
